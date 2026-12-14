@@ -534,10 +534,8 @@ pub fn update(app: &AppHandle, state: &AppState) {
         }
         previous.revision = revision;
         if previous.pixels != pixels {
-            let updated = tray.set_icon_with_as_template(
-                Some(Image::new_owned(pixels.clone(), size, size)),
-                cfg!(target_os = "macos"),
-            );
+            let updated =
+                tray.set_icon_templated(Some(Image::new_owned(pixels.clone(), size, size)));
             if updated.is_ok() {
                 previous.pixels = pixels;
             }
@@ -739,11 +737,10 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
         ],
     )?;
     TrayIconBuilder::with_id("margin")
-        .icon({
+        .icon_templated({
             let size = icon_size(app);
             Image::new_owned(ring_rgba(size, None, false, icon_style()), size, size)
         })
-        .icon_as_template(cfg!(target_os = "macos"))
         .tooltip("Margin · Checking accounts")
         .menu(&menu)
         .show_menu_on_left_click(false)
