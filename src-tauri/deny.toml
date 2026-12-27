@@ -9,6 +9,7 @@ ignore = [
     { id = "RUSTSEC-2026-0370", reason = "zvariant via zbus 5 in Tauri plugins; waits on upstream zbus 6" },
     { id = "RUSTSEC-2026-0371", reason = "zbus_names via zbus 5 in Tauri plugins; waits on upstream zbus 6" },
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive via zbus 5 in Tauri plugins; waits on upstream zbus 6" },
+    { id = "RUSTSEC-2026-0724", reason = "zbus 5 via Tauri plugins, Linux only and not in the macOS or Windows builds; waits on upstream zbus 6" },
 ]
 
 [licenses]
