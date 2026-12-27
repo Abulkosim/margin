@@ -137,6 +137,34 @@ test('a failed state read cannot produce a success toast or discard cached usage
   assert.equal(harness.controller.pending.value, null)
 })
 
+test('layout changes cannot save default settings while the first read is pending or failed', async t => {
+  const fresh = createDemoState(null)
+  fresh.settings.autostart = true
+  const writes: unknown[] = []
+  let failRead: (() => void) | undefined
+  const harness = await mountMargin({ invoke: async (command, args) => {
+    if (command === 'save_settings') writes.push(args?.settings)
+    if (command !== 'get_state') return
+    if (!failRead) return new Promise((_resolve, reject) => { failRead = () => reject(new Error('Disconnected')) })
+    return fresh
+  } })
+  t.after(() => harness.close())
+  const { controller } = harness
+  const compact = () => controller.saveSettings({ ...controller.state.value.settings, overviewLayout: 'compact' })
+  assert.equal(controller.loading.value, true)
+  assert.equal(await compact(), false)
+  assert.ok(failRead)
+  failRead()
+  await setImmediate()
+  assert.ok(controller.connectionError.value)
+  assert.equal(await compact(), false)
+  assert.deepEqual(writes, [])
+
+  await controller.refresh()
+  assert.equal(await compact(), true)
+  assert.deepEqual(writes, [{ ...fresh.settings, overviewLayout: 'compact' }])
+})
+
 test('refresh reconnects a failed native event subscription', async t => {
   const fresh = createDemoState(null)
   let rejectListener = true
