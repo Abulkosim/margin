@@ -1679,6 +1679,9 @@ input::placeholder {
     display: none;
   }
 }
+.quota-unread .quota-reset {
+  white-space: normal;
+}
 .app-shell.fit-content {
   display: flex;
   flex-direction: column;
