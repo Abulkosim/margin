@@ -12,27 +12,27 @@ Use dedicated test accounts for checks 5 to 7, not sign-ins you depend on. Margi
    Expected: a notification titled "Margin · Test notification" appears, and Settings says "Sent at …". This is the first check to run on each new macOS version, because the notification plugin uses Apple's deprecated `NSUserNotification` API, which reports no errors. If "Sent at …" shows and nothing appears after allowing Margin in the system's settings and turning off Focus or Do not disturb, record a failure: alerts are not reaching you on this OS.
 2. **Permission off.** Turn Margin's notifications off in System Settings → Notifications (Windows: Settings → System → Notifications), then send a test.
    Expected: nothing appears. Margin still says "Sent at …", since desktop systems don't report this to it. Turn notifications back on.
-3. **Real threshold or run-out alert.** Set **Notify at** to just below an account's current usage remaining, or use the account until it crosses a threshold.
+3. **Real threshold or run-out alert.** Choose a **Notify at** value below the account's remaining percentage. Use the account until it crosses that threshold.
    Expected: one notification such as "Work · Session 19% left" within one refresh, and no second one on later refreshes. For a run-out warning, use an account quickly with **Run-out warnings** on: "Work · Session runs out around 16:30". Also record a fast usage alert if one fires.
 4. **Not-updating alert.** Needs a Claude account and a Codex account that both read fine, **Not updating alerts** on, and Margin not sleeping. This blocks Claude Code on the machine during the test.
    - Block on Mac: `printf '0.0.0.0 api.anthropic.com\n:: api.anthropic.com\n' | sudo tee -a /etc/hosts`, then `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder`.
    - Block on Windows: open Notepad as administrator, add `0.0.0.0 api.anthropic.com` and `:: api.anthropic.com` to `C:\Windows\System32\drivers\etc\hosts`, then run `ipconfig /flushdns`.
    - Quit and reopen Margin so it drops its open connection. Wait 30 minutes.
    - Expected: one "<account> · Usage not updating" with body "Can't reach the usage server · Last reading …". The Codex account keeps updating. No repeat in the next 30 minutes.
-   - Undo on Mac: `sudo sed -i '' '/api.anthropic.com/d' /etc/hosts`, then flush as above. On Windows, remove both lines and flush.
+   - On both systems, remove only the two lines you added to the hosts file, then flush as above.
    - Expected after undo: opening the popover updates the card within seconds, with no further alert. Block again for 30 minutes: one new alert.
    - Silent cases. Expected no alert for each: Wi-Fi off for 40 minutes; the machine asleep for 40 minutes; the same block with only Claude accounts in Margin (Margin can't tell that from being offline).
 
 ## Make active
 
-5. **Claude switch and Undo.** Two dedicated Claude accounts, one in `~/.claude` and one signed in with `CLAUDE_CONFIG_DIR=~/.claude-test claude`. Settings → Accounts → **Make active** on the second, confirm.
-   Expected: no Keychain prompt on Mac. The toast says it is active and the **Active** tag moves. `claude` then `/status` in the default folder shows the second account, and `CLAUDE_CONFIG_DIR=~/.claude-test claude` then `/status` shows the first. On Mac, Keychain Access lists `Margin backup` items.
-   Press **Undo** in the toast. Expected: both folders return to their original accounts, with no prompt.
+5. **Claude switch and Undo.** Two dedicated Claude accounts, one in `~/.claude` and one in `~/.claude-test`. Start the second with `CLAUDE_CONFIG_DIR=~/.claude-test claude` on Mac or `$env:CLAUDE_CONFIG_DIR="$HOME\.claude-test"; claude` in a separate PowerShell window on Windows. Sign in. In Settings → Accounts, choose **Make active** on the second account and confirm.
+   Expected: no Keychain prompt on Mac. The toast says it is active and the **Active** tag moves. Press **Undo** before the toast disappears. Both folders should return to their original accounts with no prompt.
+   Switch again. Start Claude Code in each folder and run `/status`. The default should show the second account and the test folder should show the first. On Mac, Keychain Access lists `Margin backup` items.
    On Windows, repeat with `claude` closed and with it open.
 6. **Still signed in the next day.** After check 5, leave Margin and both CLIs alone overnight, then use `claude` in both folders.
    Expected: both still signed in, with neither account signed out in Margin.
-7. **Codex switch.** Two dedicated Codex accounts, the second signed in with `CODEX_HOME=~/.codex-test codex login`. Quit Codex, including the desktop app and its background helper, then **Make active** and confirm.
-   Expected: `codex` uses the new account, and so does the Codex app once reopened. While Codex is running, Make active refuses with a message. Undo restores both folders. Check the next day as in check 6.
+7. **Codex switch.** Two dedicated Codex accounts, the second signed in with `CODEX_HOME=~/.codex-test codex login` on Mac or `$env:CODEX_HOME="$HOME\.codex-test"; codex login` in a separate PowerShell window on Windows. Quit Codex, including the desktop app and its background helper, then **Make active** and confirm.
+   Press **Undo** before reopening Codex. Both folders should return to their original accounts. Switch again and reopen Codex. The CLI and desktop app should use the new account. While Codex is running, Make active refuses with a message. Check the next day as in check 6.
 
 ## Windows
 
@@ -46,7 +46,7 @@ Use dedicated test accounts for checks 5 to 7, not sign-ins you depend on. Margi
     Expected: sharp text, no clipping, anchored to the tray, also on a secondary monitor if there is one.
 12. **Taskbar icon.** At 16px on light and dark taskbars, with the taskbar on two different edges.
     Expected: the icon is legible and its usage state can be read in each.
-13. **Command line.** `%LOCALAPPDATA%\Margin\Margin.exe --line`, `--line --all`, and `--json | more` (MSI: `C:\Program Files\Margin\Margin.exe`).
+13. **Command line.** In Command Prompt, run `"%LOCALAPPDATA%\Margin\Margin.exe" --line` (MSI installs use `"%ProgramFiles%\Margin\Margin.exe" --line`). Repeat with `--line --all` and `--json | more`.
     Expected: the same usage as the popover.
 
 ## Mac

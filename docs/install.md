@@ -35,7 +35,7 @@ xattr -d com.apple.quarantine /Applications/Margin.app
 
 This removes the download flag macOS uses to trigger the check. Use it only for a file you downloaded from this repository's releases and [verified](#verify-a-download).
 
-Margin then asks nothing else. It has no Dock icon or app window; look for its icon in the menu bar. If the menu bar is full, the icon may be hidden behind the notch or by a menu bar manager.
+Margin opens a popover and has no Dock icon. macOS may ask for Keychain access to read Claude Code sign-ins. Once Margin finds an account, you can choose **Turn on** or **Not now** for **Start at login**. Reopen the popover from the menu bar. If the menu bar is full, the icon may be hidden behind the notch or by a menu bar manager.
 
 ## Windows
 
@@ -46,27 +46,27 @@ Margin then asks nothing else. It has no Dock icon or app window; look for its i
 
 A managed device may hide **Run anyway**. See [Microsoft Defender SmartScreen](https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/).
 
-**Smart App Control.** On Windows 11 with Smart App Control on, unsigned apps are blocked with no Run anyway option. Microsoft offers [no per-app exception](https://support.microsoft.com/en-us/topic/what-is-smart-app-control-285ea03d-fa88-4d56-882e-6698afdb7003). You can turn Smart App Control off in **Windows Security → App & browser control**, or wait for a signed build. On older Windows 11 builds, turning it back on requires reinstalling Windows.
+**Smart App Control.** On Windows 11, Smart App Control can block Margin even if you got past SmartScreen. If it does, there’s no **Run anyway** option. Microsoft offers [no per-app exception](https://support.microsoft.com/en-us/topic/what-is-smart-app-control-285ea03d-fa88-4d56-882e-6698afdb7003). You can turn Smart App Control off in **Windows Security → App & browser control**, or wait for a signed build. On older Windows 11 builds, turning it back on requires reinstalling Windows.
 
 **Antivirus warnings.** New unsigned files have no reputation yet, so Microsoft Defender or another antivirus may flag one by mistake. Check the file against `SHA256SUMS.txt` and its attestation below. If it matches, report the false positive to [Microsoft's file submission page](https://www.microsoft.com/en-us/wdsi/filesubmission) (choose **Incorrectly detected as malware/malicious**) and [open an issue](https://github.com/Abulkosim/margin/issues/new/choose).
 
 ## Verify a download
 
-Each release includes `SHA256SUMS.txt`. Compare your file's checksum with it:
+Each release includes `SHA256SUMS.txt`. Compare your file’s checksum with it. Replace `<version>` with the version in the filename.
 
 ```sh
-shasum -a 256 Margin_<version>_universal.dmg
+shasum -a 256 "Margin_<version>_universal.dmg"
 ```
 
 ```powershell
-Get-FileHash Margin_<version>_x64-setup.exe -Algorithm SHA256
+Get-FileHash "Margin_<version>_x64-setup.exe" -Algorithm SHA256
 ```
 
 Releases after v0.3.0 also carry GitHub build attestations and an SPDX SBOM (`margin-<version>.sbom.spdx.json`). With the [GitHub CLI](https://cli.github.com), check that a file was built by this repository's release workflow:
 
 ```sh
-gh attestation verify Margin_<version>_universal.dmg --repo Abulkosim/margin
-gh attestation verify Margin_<version>_x64-setup.exe --repo Abulkosim/margin
+gh attestation verify "Margin_<version>_universal.dmg" --repo Abulkosim/margin
+gh attestation verify "Margin_<version>_x64-setup.exe" --repo Abulkosim/margin
 ```
 
 ## Updates
@@ -91,7 +91,7 @@ First turn off **Start at login** in Margin's Settings, then right-click the Mar
 
 If Start at login was left on, also delete `~/Library/LaunchAgents/Margin.plist`. If you used **Make active**, open Keychain Access and delete the items named `Margin backup`; they hold copies of CLI tokens.
 
-**Windows.** Open **Settings → Apps → Installed apps**, choose **Margin → Uninstall**. To remove settings, last-known usage, and history, delete:
+**Windows.** Open **Settings → Apps → Installed apps**, choose **Margin → Uninstall**. To remove settings, last-known usage, history, and any **Make active** backups containing CLI tokens, delete:
 
 ```
 %APPDATA%\com.abulkosim.margin\
