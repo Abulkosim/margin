@@ -36,7 +36,7 @@
   --line: rgba(42,56,43,.09);
   --button: #354e3b;
   --button-ink: #f8fbf5;
-  --focus: #7d9a7e;
+  --focus: var(--accent);
   --shadow: 0 30px 80px -30px #1c32284d, 0 1px 4px #22352a14;
 }
 @media (prefers-color-scheme: dark) {
@@ -87,8 +87,7 @@ h1 { font-size: clamp(34px, 5.2vw, 52px); line-height: 1.06; letter-spacing: -.0
 .btn-secondary:hover { background: color-mix(in srgb, var(--accent-soft) 80%, var(--accent)); }
 .btn:active { transform: translateY(1px); }
 .meta { font-size: 14px; color: var(--tertiary); margin: 0; }
-.meta a { color: var(--accent-ink); text-decoration: none; }
-.meta a:hover { text-decoration: underline; }
+.meta a { color: var(--accent-ink); text-underline-offset: 3px; }
 .shot { margin: 0; padding: 28px 28px 0; background: var(--shot); border-radius: 28px; box-shadow: var(--shadow); overflow: hidden; }
 .shot img { display: block; width: 100%; height: auto; mix-blend-mode: var(--shot-blend); }
 section { padding: 56px 0; border-top: 1px solid var(--line); }
@@ -183,7 +182,7 @@ footer a:hover { color: var(--ink); }
         </li>
         <li>
           <h3>macOS and Windows</h3>
-          <p>One app for the menu bar and the system tray. Install updates from Settings when you choose.</p>
+          <p>Margin checks for updates daily unless you turn this off. Install updates from Settings when you choose.</p>
         </li>
       </ul>
     </div>
@@ -194,15 +193,15 @@ footer a:hover { color: var(--ink); }
       <div class="prose">
         <h2 id="how">How it works</h2>
         <p>Sign in with Claude Code or Codex as usual. Margin reads those existing OAuth sign-ins and asks each provider for your usage. No Margin account or hosted backend.</p>
-        <p><strong>Read-only by default.</strong> Margin writes CLI sign-ins only when you confirm <strong>Make active</strong>. It never rotates tokens or spends reset credits. Tokens stay in the Rust process; the interface never sees them.</p>
+        <p><strong>Read-only by default.</strong> Only <strong>Make active</strong>, <strong>Undo</strong>, and <strong>Restore backup</strong> change CLI sign-ins. Margin never rotates tokens or spends reset credits. The interface never sees tokens.</p>
       </div>
       <div class="prose">
         <h2>Privacy</h2>
-        <p>No telemetry, analytics, or crash reporting. Margin connects only to:</p>
+        <p>No telemetry, analytics, or crash reporting. Margin uses these services.</p>
         <ul class="hosts">
-          <li><code>api.anthropic.com</code> Claude usage</li>
-          <li><code>chatgpt.com</code> Codex usage, or the host set in your Codex config</li>
-          <li><code>github.com</code> release checks, daily unless turned off</li>
+          <li><code>api.anthropic.com</code> Claude usage and profile</li>
+          <li><code>chatgpt.com</code> Codex usage and reset credits, or the host set in your Codex config</li>
+          <li><code>github.com</code> update checks and downloads you approve</li>
         </ul>
         <p>Details in <a href="https://github.com/Abulkosim/margin/blob/main/PRIVACY.md">PRIVACY.md</a> and <a href="https://github.com/Abulkosim/margin/blob/main/SECURITY.md">SECURITY.md</a>.</p>
       </div>
