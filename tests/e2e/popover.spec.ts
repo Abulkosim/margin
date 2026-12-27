@@ -176,6 +176,33 @@ test('signed-out accounts keep the last reading and offer the sign-in command', 
   await expect(codex.getByRole('button', { name: /Try again/ })).toBeVisible()
 })
 
+for (const [failure, theme] of [['false', 'light'], ['throw', 'dark']] as const) {
+  test(`sign-in command reports a failed copy and allows a retry (${failure})`, async ({ page }, info) => {
+    const errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.addInitScript(mode => {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined })
+      document.execCommand = () => {
+        if (mode === 'throw') throw new Error('Copy denied')
+        return false
+      }
+    }, failure)
+    await page.goto(`/?demo=1&state=signed-out&order=added&theme=${theme}`)
+    const command = page.getByRole('article', { name: 'Personal, Claude' }).locator('.command-copy')
+    await command.focus()
+    await command.press('Enter')
+    await expect(command).toHaveText('claudeCopy failed')
+    await expect(command).toHaveAccessibleName('Copy failed. Copy command: claude')
+    await page.screenshot({ path: info.outputPath(`copy-failed-${theme}.png`) })
+    await expect(page.locator('textarea')).toHaveCount(0)
+    await expect(command).toBeFocused()
+    expect(errors).toEqual([])
+    await page.evaluate(() => { document.execCommand = action => action === 'copy' })
+    await command.press('Enter')
+    await expect(command).toHaveText('claudeCopied')
+  })
+}
+
 test('rate-limited and switched accounts retry without asking for attention', async ({ page }, info) => {
   await page.goto('/?demo=1&state=retrying&theme=dark')
   const limited = page.getByRole('article', { name: 'Personal, Claude' })
