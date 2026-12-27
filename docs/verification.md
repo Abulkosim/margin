@@ -2,6 +2,18 @@
 
 Status must describe checks actually run, not the presence of test code. Record the date, command, platform, and outcome when changing this file. One `## vX.Y.Z (YYYY-MM-DD)` section per release, newest first, dated as in [CHANGELOG.md](../CHANGELOG.md). Real-machine checks are in [native-checks.md](native-checks.md).
 
+## v0.12.1 (2026-12-28)
+
+Checked 2026-12-28 on macOS 26.7.3. `pnpm verify` passed (build, 128 frontend tests, Rust formatting, strict Clippy, 479 Rust library tests and 7 CLI tests). The preview writer and signed updater install test were ignored. `MARGIN_TEST_NATIVE_GEOMETRY=1 cargo test --manifest-path src-tauri/Cargo.toml --test native_geometry --locked` verified a hidden 420 × 660 point window at 2×.
+
+`pnpm audit --prod --audit-level high`, `cargo audit` (three allowed warnings) and `cargo deny --locked check advisories licenses bans sources` passed. The existing Linux-only zbus exception remains.
+
+`pnpm test:scripts` (41 tests) and `node scripts/check-release.mjs v0.12.1` passed.
+
+`MARGIN_E2E_PORT=15133 pnpm test:e2e --workers=4` passed (690, Chromium and WebKit, 0 failures), run at 01:20 local time. An earlier run that night failed `narrow-idle` in both themes: at 280 px the line "Reset Sun 11:42 PM, not read since" was cut off when the reset fell on the previous day, which the walk only meets in the hour after local midnight. #103 lets the line wrap and adds a test with a fixed clock.
+
+The [manual Mac and Windows checks](native-checks.md) are pending. The updater install test needs the signed release archive.
+
 ## v0.12.0 (2026-11-22)
 
 Sweep, PRs #74–#79 (plus Dependabot #69–#73). Checked 2026-11-22 on Linux on the combined code before #79 merged, then on #79 rebased onto `main`: `pnpm verify` (127 frontend unit tests, 477 Rust library tests and 7 CLI tests, 1 ignored, `cargo fmt --check`, strict Clippy; built with `CARGO_PROFILE_DEV_DEBUG=0` for disk space), `pnpm test:scripts` (41) and `pnpm test:e2e` (684, Chromium and WebKit, 0 failures). CI passed on each PR, including the macOS universal and Windows x64 jobs.
