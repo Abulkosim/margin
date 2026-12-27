@@ -26,7 +26,7 @@
 Builds are not signed with an Apple Developer ID or Windows publisher certificate, so the first launch shows a warning:
 
 - **macOS.** Drag Margin to Applications and open it. On macOS 15 and later, when **“Margin” Not Opened** appears, click **Done**, then **System Settings → Privacy & Security → Open Anyway**. Margin lives in the menu bar, with no Dock icon.
-- **Windows.** On **Windows protected your PC**, click **More info → Run anyway**. Smart App Control blocks unsigned apps.
+- **Windows.** On **Windows protected your PC**, click **More info → Run anyway**. If Smart App Control blocks Margin, there’s no **Run anyway** option.
 
 Updates are signed and verified in the app. Margin checks daily and never installs on its own. On a Mac you can also run `brew install --cask Abulkosim/tap/margin`; winget is not available yet. Full guide with uninstall: [docs/install.md](docs/install.md).
 
@@ -36,7 +36,7 @@ Updates are signed and verified in the app. Margin checks daily and never instal
 - **Make active (beta).** Switch which account Claude Code or Codex uses, after a confirmation, with a backup of the previous sign-in. It hasn't had enough real-world testing yet.
 - **Session, weekly, and model limits.** Usage remaining, reset countdown and time, and a pace line: "On pace", or when usage runs out at the current rate.
 - **Last-known values, labeled.** A failed request keeps the last reading with its age. Missing data stays unknown, never guessed.
-- **Alerts.** Notifications at thresholds you choose (50–100%), when a limit is on pace to run out before it resets, when an account stops updating for 30 minutes, and optionally when a limit resets. Connection errors count as not updating only while an account from the other provider still updates, so offline time and sleep stay silent. With one provider, Margin can't tell a usage server failure from being offline and stays quiet. Settings has a test notification; Margin can tell it sent one, not that the system displayed it.
+- **Alerts.** Choose alerts at 50%, 20%, 10%, 5%, or 0% left. Margin can also warn when a limit may run out early, when an account stops updating for 30 minutes, or when a session or weekly limit resets after a usage alert. Connection errors count as not updating only while an account from the other provider still updates, so offline time and sleep stay silent. With one provider, Margin can't tell a usage server failure from being offline and stays quiet. Settings has a test notification; Margin can tell it sent one, not that the system displayed it.
 
 ## Command line
 
@@ -58,7 +58,7 @@ Use it as your Claude Code statusline. In `~/.claude/settings.json`:
 }
 ```
 
-`--all` prints one row per account and `--json` prints everything. Flags, Windows paths, colors and the JSON schema: [docs/cli.md](docs/cli.md).
+`margin --line --all` prints one row per account. `margin --json` prints a report for all accounts. Flags, Windows paths, colors and the JSON schema: [docs/cli.md](docs/cli.md).
 
 ## Why Margin
 
@@ -74,7 +74,7 @@ Use it as your Claude Code statusline. In `~/.claude/settings.json`:
 
 While the CLI is idle, usage refreshes until the token expires. Margin then shows the last reading until the CLI next runs.
 
-CodexBar supports about 100 providers; pick it if you need more than Claude and Codex.
+CodexBar supports over 100 providers. Pick it if you need more than Claude and Codex.
 
 ## Screenshots
 
@@ -93,24 +93,31 @@ Sign in through Claude Code or Codex first. Margin reads those OAuth credentials
 | Claude | `~/.claude/.credentials.json`; on macOS the `Claude Code-credentials` Keychain item, read first | `CLAUDE_CONFIG_DIR` or an added folder; on macOS its `Claude Code-credentials-<suffix>` Keychain item, read first |
 | Codex | `~/.codex/auth.json` | `CODEX_HOME` or an added folder |
 
-For a second Claude account, start Claude Code with its own folder and sign in:
+For a second Claude account, start Claude Code with its own folder and sign in. On macOS, use Terminal.
 
 ```sh
 CLAUDE_CONFIG_DIR=~/.claude-work claude
 ```
 
-Margin finds home dotfolders containing `claude` or `codex`. For a folder elsewhere, use **Add account → Choose folder…**. Apps opened from Finder or the Start menu may not see terminal environment variables.
+On Windows, use a separate PowerShell window.
 
-Idle means the token expired on disk: Margin shows the last reading and the command that gets a new one. Signed out? Margin shows the command to run. For a custom Codex account, run `codex login` with that `CODEX_HOME`. Claude usage needs the `user:profile` OAuth scope.
+```powershell
+$env:CLAUDE_CONFIG_DIR = "$HOME\.claude-work"
+claude
+```
+
+Margin scans home dotfolders containing `claude` or `codex` on first launch. To scan again, use **Settings → Accounts → Find accounts**. For a folder elsewhere, use **Add account → Choose folder…**. Apps opened from Finder or the Start menu may not see terminal environment variables.
+
+Idle means the Claude token expired on disk. Margin shows the last reading and the command that gets a new one. Signed out? Margin shows the command to run. For a custom Codex account, run `codex login` with that `CODEX_HOME`. Claude usage needs the `user:profile` OAuth scope.
 
 Provider usage endpoints are undocumented and may change. A displayed quota is the provider's reading, not a guarantee that the next request will be accepted.
 
 ## Verify a download
 
-Compare checksums with `SHA256SUMS.txt`, and check the build attestation:
+Compare checksums with `SHA256SUMS.txt`, then check the build attestation. Replace `<version>` with the version in the filename.
 
 ```sh
-gh attestation verify Margin_<version>_universal.dmg --repo Abulkosim/margin
+gh attestation verify "Margin_<version>_universal.dmg" --repo Abulkosim/margin
 ```
 
 Both platforms: [docs/install.md](docs/install.md#verify-a-download).
@@ -119,7 +126,7 @@ Both platforms: [docs/install.md](docs/install.md#verify-a-download).
 
 Credentials and provider requests stay in Rust; the interface never receives tokens. Settings, last-known usage, and up to seven days of history are stored locally and can include account emails and folder paths.
 
-Margin writes CLI sign-ins only when you confirm **Make active**, which swaps the default folder's sign-in with another folder's. The Codex desktop app shares the CLI's sign-in, so a Codex switch applies to it after you reopen it. It does not rotate CLI tokens, read browser cookies, or spend reset credits. No Margin account or hosted backend. Update checks contact GitHub Releases without sending credentials, identities, or usage.
+Only **Make active**, **Undo**, and **Restore backup** change CLI sign-ins. **Make active** swaps sign-ins between folders. If the default folder has no sign-in, Margin moves the chosen sign-in there and signs out the source folder. The Codex desktop app shares the CLI's sign-in, so a Codex switch applies to it after you reopen it. Margin does not rotate CLI tokens, read browser cookies, or spend reset credits. No Margin account or hosted backend. Update checks contact GitHub Releases without sending credentials, identities, or usage.
 
 Exact files, Keychain items, and hosts: [PRIVACY.md](PRIVACY.md). Vulnerabilities: [SECURITY.md](SECURITY.md).
 

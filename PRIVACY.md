@@ -7,9 +7,9 @@ This page describes Margin's current release. It is derived from the source code
 ## Summary
 
 - No telemetry, analytics, crash reporting, or ads.
-- Network requests go only to the provider usage endpoints and to GitHub Releases for update checks.
-- CLI credential files are read, never written, except when you confirm **Make active**.
-- Tokens stay in the Rust process. The interface never receives them.
+- Margin contacts providers for usage, Claude profiles and Codex reset credits. It contacts GitHub Releases for update checks and downloads.
+- Margin changes CLI sign-ins only when you choose **Make active**, **Undo**, or **Restore backup**.
+- Rust handles tokens. The interface never receives them. Switch backups contain tokens.
 - Margin stores settings, last-known usage, and usage history on your computer only.
 - **Report a problem** opens a GitHub issue page in your browser after you review its contents. GitHub receives those details when the page opens, and they become public only if you submit it.
 
@@ -20,8 +20,9 @@ This page describes Margin's current release. It is derived from the source code
 | Provider | Read | Source |
 | --- | --- | --- |
 | Claude | `<config folder>/.credentials.json` | [`claude.rs`](src-tauri/src/core/providers/claude.rs) |
+| Claude | For account switches, the `oauthAccount` entry in `~/.claude.json` (default) or `<config folder>/.claude.json`. A nonempty `<config folder>/.config.json` takes precedence. | [`switch.rs`](src-tauri/src/core/switch.rs) |
 | Codex | `<config folder>/auth.json` | [`codex.rs`](src-tauri/src/core/providers/codex.rs) |
-| Codex | `<config folder>/config.toml`, only the `chatgpt_base_url` value | [`codex.rs`](src-tauri/src/core/providers/codex.rs) |
+| Codex | `<config folder>/config.toml` for `chatgpt_base_url`. **Make active** also checks `cli_auth_credentials_store` and refuses to switch with `keyring` or `auto`. | [`codex.rs`](src-tauri/src/core/providers/codex.rs), [`switch.rs`](src-tauri/src/core/switch.rs) |
 
 Configuration folders come from these places ([`accounts.rs`](src-tauri/src/core/accounts.rs)):
 
@@ -32,7 +33,7 @@ Configuration folders come from these places ([`accounts.rs`](src-tauri/src/core
 
 On Windows, `~` is your user profile folder.
 
-From Claude credentials, Margin uses the `claudeAiOauth` access token, its scopes, and plan hints. From Codex credentials, it uses the access token, the account ID, and the email and plan claims inside the tokens. Refresh tokens are not used.
+From Claude credentials, Margin uses the `claudeAiOauth` access token, its scopes, and plan hints. From Codex credentials, it uses the access token, the account ID, and the email and plan claims inside the tokens. **Make active** checks for refresh tokens and compares them to detect conflicting sign-ins. Margin never uses them to refresh access.
 
 ### macOS Keychain
 
@@ -41,19 +42,19 @@ On macOS only, Claude Code stores tokens in Keychain instead of `.credentials.js
 - `Claude Code-credentials`, for `~/.claude`. Read during discovery when no `~/.claude` account is found, and at refresh before `~/.claude/.credentials.json`, the same order Claude Code uses.
 - `Claude Code-credentials-<suffix>`, for another Claude configuration folder Margin knows about. The suffix is the first 8 hex characters of the SHA-256 of the NFC-normalized folder path, as Claude Code computes it. Read at refresh before that folder's `.credentials.json`.
 
-Items that match no known folder are ignored. macOS may ask you to allow access. No other Keychain items are read.
+Claude items that match no known folder are ignored. **Restore backup** also reads Margin’s own `Margin backup` items. macOS may ask you to allow access.
 
 ## Network requests
 
-All requests use HTTPS. Provider requests do not follow redirects. Each request sends a `Margin/<version>` user agent.
+All requests use HTTPS. Provider requests do not follow redirects and send a `Margin/<version>` user agent. Update requests use the Tauri updater’s name and version.
 
 | Host | Request | When | Sent |
 | --- | --- | --- | --- |
 | `api.anthropic.com` | `GET /api/oauth/usage` (with `?cedar_ember=1`, retried once without it on 400 or 403) | Each refresh of a Claude account | Access token |
 | `api.anthropic.com` | `GET /api/oauth/profile` | After a successful Claude usage request. A profile that names the account is reused for an hour, or until the token changes; while the request fails, it is retried on each refresh | Access token |
-| `chatgpt.com` | `GET /backend-api/wham/usage` | Each refresh of a Codex account | Access token, ChatGPT account ID |
-| `chatgpt.com` | `GET /backend-api/wham/rate-limit-reset-credits` | After a Codex usage response that reports a reset credit, at most every 15 minutes per account. Read only; nothing is redeemed. | Access token, ChatGPT account ID |
-| `chatgpt_base_url` host | The same Codex requests on the host set in that folder's `config.toml` | Instead of `chatgpt.com`, when set | Access token, ChatGPT account ID |
+| `chatgpt.com` | `GET /backend-api/wham/usage` | Each refresh of a Codex account | Access token, ChatGPT account ID if available |
+| `chatgpt.com` | `GET /backend-api/wham/rate-limit-reset-credits` | When usage shows a reset credit. Margin reuses the result for 15 minutes unless the token, account ID, URL or credit count changes. Nothing is redeemed. | Access token, ChatGPT account ID if available |
+| `chatgpt_base_url` host | For `chatgpt.com`, `chat.openai.com` or a path containing a `backend-api` segment, Margin uses `/wham/usage` and can check reset credits. Otherwise it uses `/api/codex/usage` only. | Instead of `chatgpt.com`, when set | Access token, ChatGPT account ID if available |
 | `github.com` | `GET /Abulkosim/margin/releases/latest/download/latest.json` | Once a day while **Check for updates daily** is on (default), and when you choose **Check for updates** | Nothing about you or your accounts |
 | `github.com` | Download of the matching release asset | Only when you choose to install an update | Nothing about you or your accounts |
 
@@ -78,7 +79,7 @@ The report is built in Rust from these fields only ([`report.rs`](src-tauri/src/
 
 ## What Margin writes
 
-Margin writes only to its own data folder:
+Margin stores its local data here:
 
 | OS | Folder |
 | --- | --- |
@@ -99,15 +100,18 @@ Tokens are never written to these files.
 
 Other changes Margin makes, only when you turn them on or ask for them:
 
-- **Make active:** after you confirm, swaps the sign-in of the CLI's default folder (`~/.claude` or `~/.codex`) with the folder you chose. For Claude it swaps the credential (the Keychain item on macOS, else `.credentials.json`) and the `oauthAccount` entry of `~/.claude.json` and `<folder>/.claude.json`, leaving every other entry as it was. For Codex it swaps `auth.json`; the Codex desktop app shares that CLI sign-in, so it switches too once reopened. It holds Claude Code's lock folders while it writes, makes no network request, and checks the result. It refuses while Codex is running, including the desktop app's background helper (`codex app-server`), which keeps running for a few minutes after the app quits. Before writing it saves the old values, including the CLI tokens: on macOS in Keychain items named `Margin backup`; on Windows in `backups/<id>.json` in its data folder, a plain file readable by your user account that contains the tokens. `switches.json` in the same folder lists recent switches with folder paths and hashes, never tokens. Backups and entries older than 7 days, or beyond the last 5 switches, are deleted at the next switch; a failed switch keeps its backup for 30 minutes so it can be restored. See [`switch.rs`](src-tauri/src/core/switch.rs).
-
+- **Make active** moves the chosen sign-in to the default folder (`~/.claude` or `~/.codex`) after you confirm. The source folder gets the previous default sign-in. If there was none, the source folder is signed out. Margin verifies the change locally. After a swap, **Undo** switches back.
+  - For Claude, Margin updates the Keychain item or `.credentials.json` and the `oauthAccount` entry in the files listed above. It holds Claude Code's locks while writing.
+  - For Codex, Margin updates `auth.json`. It refuses to switch while Codex or its desktop helper (`codex app-server`) is running. Reopen the Codex desktop app to use the new sign-in.
+  - Before writing, Margin backs up both folders’ sign-ins, including tokens. It uses Keychain items named `Margin backup` on macOS and a plain file, `backups/<id>.json`, in its data folder on Windows. `switches.json` records folder paths, local account IDs, emails when available, and hashes. It contains no tokens.
+  - **Restore backup** can write the old sign-ins back after a failed or interrupted switch. The offer expires after 30 minutes and requires unchanged sign-ins. The next switch removes backups and records older than seven days or beyond the last five switches, except those still eligible for restore. See [`switch.rs`](src-tauri/src/core/switch.rs).
 - **Start at login:** registers Margin with the OS. On macOS this is a LaunchAgent in `~/Library/LaunchAgents`. On Windows this is a per-user startup entry.
 - **Notifications:** shown through the OS notification system.
 - **Updates:** replaces the installed app with the downloaded release.
 
 ## What Margin never does
 
-- Write to, move, or delete CLI credential files or Keychain items, except when you confirm **Make active** or **Restore backup**.
+- Write to, move, or delete CLI credential files or Keychain items, except during **Make active**, **Undo**, or **Restore backup**.
 - Refresh or rotate CLI tokens.
 - Read browser cookies or run the CLIs.
 - Redeem or spend reset credits.
@@ -115,7 +119,7 @@ Other changes Margin makes, only when you turn them on or ask for them:
 
 ## Tokens
 
-Tokens are parsed in Rust into structures that cannot be serialized ([`claude.rs`](src-tauri/src/core/providers/claude.rs), [`codex.rs`](src-tauri/src/core/providers/codex.rs)). They are read again for each refresh and not kept between refreshes. The interface receives account details, usage snapshots, and errors through Margin's own commands. Its only Tauri permissions are listening for state events and opening the folder picker ([`capabilities/main.json`](src-tauri/capabilities/main.json)).
+Tokens are parsed in Rust into structures that cannot be serialized ([`claude.rs`](src-tauri/src/core/providers/claude.rs), [`codex.rs`](src-tauri/src/core/providers/codex.rs)). Margin reads them again for each refresh. Switch backups can still contain tokens after a refresh. The interface receives account details, usage snapshots, and errors through Margin's own commands. Its only Tauri permissions are listening for state events and opening the folder picker ([`capabilities/main.json`](src-tauri/capabilities/main.json)).
 
 ## Updates
 
@@ -129,14 +133,14 @@ Margin checks for updates once a day, starting two minutes after launch, unless 
 
 Installers are not signed by Apple or Microsoft yet. macOS builds are ad-hoc signed. See [Install](README.md#install) for first-launch steps.
 
-Each release includes `SHA256SUMS.txt` with checksums for every installer and updater file. Releases after v0.3.0 also have GitHub build attestations; see [Verify a download](README.md#verify-a-download). Compare your download against the checksums:
+Each release includes `SHA256SUMS.txt` with checksums for every installer and updater file. Releases after v0.3.0 also have GitHub build attestations; see [Verify a download](README.md#verify-a-download). Replace `<version>` with the version in the filename and compare the checksum.
 
 ```sh
-shasum -a 256 Margin_<version>_universal.dmg
+shasum -a 256 "Margin_<version>_universal.dmg"
 ```
 
 ```powershell
-Get-FileHash Margin_<version>_x64-setup.exe -Algorithm SHA256
+Get-FileHash "Margin_<version>_x64-setup.exe" -Algorithm SHA256
 ```
 
 ## Removing your data
