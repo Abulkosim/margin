@@ -198,6 +198,10 @@ export function useMargin() {
   }
 
   async function saveSettings(settings: Settings): Promise<boolean> {
+    if (loading.value || connectionError.value) {
+      notify(connectionError.value ?? 'Settings are still loading. Try again.', 'error')
+      return false
+    }
     return perform('save_settings', { settings }, () => { state.value.settings = settings })
   }
 

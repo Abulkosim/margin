@@ -1,35 +1,48 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import AppIcon from '../AppIcon.vue'
 
 const props = defineProps<{ command: string }>()
-const copied = ref(false)
+const feedback = ref<'Copied' | 'Copy failed' | null>(null)
+const copied = computed(() => feedback.value === 'Copied')
+const label = computed(() => copied.value ? 'Command copied' : `${feedback.value ? 'Copy failed. ' : ''}Copy command: ${props.command}`)
 let timer: ReturnType<typeof setTimeout> | undefined
 onBeforeUnmount(() => clearTimeout(timer))
+
+function fallbackCopy(): boolean {
+  const focused = document.activeElement
+  const field = document.createElement('textarea')
+  field.value = props.command
+  field.setAttribute('readonly', '')
+  field.style.position = 'fixed'
+  field.style.opacity = '0'
+  document.body.append(field)
+  try {
+    field.select()
+    return document.execCommand('copy')
+  } catch {
+    return false
+  } finally {
+    field.remove()
+    if (focused instanceof HTMLElement) focused.focus({ preventScroll: true })
+  }
+}
 
 async function copy(): Promise<void> {
   try {
     await navigator.clipboard.writeText(props.command)
+    feedback.value = 'Copied'
   } catch {
-    const field = document.createElement('textarea')
-    field.value = props.command
-    field.setAttribute('readonly', '')
-    field.style.position = 'fixed'
-    field.style.opacity = '0'
-    document.body.append(field)
-    field.select()
-    document.execCommand('copy')
-    field.remove()
+    feedback.value = fallbackCopy() ? 'Copied' : 'Copy failed'
   }
-  copied.value = true
   clearTimeout(timer)
-  timer = setTimeout(() => { copied.value = false }, 1500)
+  timer = setTimeout(() => { feedback.value = null }, 1500)
 }
 </script>
 
 <template>
-  <button type="button" class="command-copy" :class="{ copied }" :aria-label="copied ? 'Command copied' : `Copy command: ${command}`" @click="copy">
+  <button type="button" class="command-copy" :class="{ copied }" :aria-label="label" @click="copy">
     <code>{{ command }}</code>
-    <span class="command-copy-state" aria-hidden="true"><span v-if="copied">Copied</span><AppIcon :name="copied ? 'check' : 'copy'" :size="13"/></span>
+    <span class="command-copy-state" aria-hidden="true"><span v-if="feedback">{{ feedback }}</span><AppIcon :name="copied ? 'check' : 'copy'" :size="13"/></span>
   </button>
 </template>
