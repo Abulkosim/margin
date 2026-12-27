@@ -24,6 +24,15 @@ test('an expired token with no reading says so plainly', async ({ page }) => {
   await expect(studio.getByText(/signed out|unavailable/i)).toHaveCount(0)
 })
 
+test('a reset on an earlier day is shown in full in a narrow window', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 9, 19, 0, 30))
+  await page.setViewportSize({ width: 280, height: 620 })
+  await page.goto('/?demo=1&state=idle')
+  const reset = quota(card(page, 'Personal, Claude'), 'Session').locator('.quota-reset')
+  await expect(reset).toHaveText(/^Reset \D+ \d.*, not read since$/)
+  expect(await reset.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true)
+})
+
 test('a window past its reset shows no percentage and never a guess', async ({ page }) => {
   await page.goto('/?demo=1&state=idle')
   const personal = card(page, 'Personal, Claude')
