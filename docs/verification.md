@@ -12,7 +12,13 @@ Checked 2026-12-28 on macOS 26.7.3. `pnpm verify` passed (build, 128 frontend te
 
 `MARGIN_E2E_PORT=15133 pnpm test:e2e --workers=4` passed (690, Chromium and WebKit, 0 failures), run at 01:20 local time. An earlier run that night failed `narrow-idle` in both themes: at 280 px the line "Reset Sun 11:42 PM, not read since" was cut off when the reset fell on the previous day, which the walk only meets in the hour after local midnight. #103 lets the line wrap and adds a test with a fixed clock.
 
-The [manual Mac and Windows checks](native-checks.md) are pending. The updater install test needs the signed release archive.
+[Tag build](https://github.com/Abulkosim/margin/actions/runs/52258759443) passed on every job (frontend, macOS universal, Windows x64, draft). The draft had ten files: all eight checksums matched, `gh attestation verify` passed for provenance on six files and for the SBOM on the four installers, `hdiutil verify` passed on the DMG, and `latest.json` names 0.12.1 with five targets, every URL on the v0.12.1 tag.
+
+The signed updater install test ran on macOS 26.7.3 against the downloaded draft (`MARGIN_UPDATE_ARTIFACT_DIR`, `MARGIN_REQUIRE_UNIVERSAL=1`, `cargo test --test updater_install --locked -- --ignored`): altered bytes and a wrong signed version were rejected, then 0.12.1 installed for x86_64 and arm64. `Margin.app.tar.gz` SHA-256 `ca0c3684f4745d372312ec2af8ee1d71b5f6848fad0a881c19b6410bd7d7fcd5`. DMG SHA-256 `1db0135fd608d8238a5693fdb9ecdc1d48b22f006227a745688b2c47ba0d1448`.
+
+Published 2026-12-28 09:04 UTC and marked latest; `releases/latest/download/latest.json` serves 0.12.1. The Homebrew job was dispatched from the tag ([run 52262357292](https://github.com/Abulkosim/margin/actions/runs/52262357292)).
+
+The tag was pushed before the `main` build of the same commit had run; #104 had passed every check on the identical tree. The [manual Mac and Windows checks](native-checks.md) are pending, and nobody opened the installed app.
 
 ## v0.12.0 (2026-11-22)
 
