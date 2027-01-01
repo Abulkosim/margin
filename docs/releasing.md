@@ -16,7 +16,7 @@ Never put real credential files, token values, account IDs, or unredacted provid
 ## What CI does
 
 - Ubuntu: installs the pinned pnpm version, checks types, builds the interface, runs unit tests, updater release tests, and browser tests.
-- macOS: checks Rust formatting, builds frontend assets, runs Clippy and unit tests, builds universal Apple Silicon/Intel app and DMG bundles. On a release tag it also installs the signed `Margin.app.tar.gz` through the updater with `tests/updater_install.rs`, so a tag build fails if the archive does not install or an altered archive is accepted.
+- macOS: checks Rust formatting, builds frontend assets, runs Clippy and unit tests, builds universal Apple Silicon/Intel app and DMG bundles. On a release tag it also installs the signed `Margin.app.tar.gz` through the updater with `src-tauri/tests/updater_install.rs`, so a tag build fails if the archive does not install or an altered archive is accepted.
 - Windows: checks Rust formatting, builds frontend assets, runs Clippy and unit tests, builds x64 NSIS and MSI installers.
 - CodeQL scans the workflows, TypeScript and Rust on pull requests, `main` and weekly. Findings appear under Security → Code scanning.
 - Release tag pushes in `Abulkosim/margin` only: signs updater artifacts, validates matching versions and lockfiles, waits for all jobs to pass, verifies each updater signature and its signed version, generates `latest.json` and SHA-256 checksums, generates an SPDX SBOM of the Rust and npm lockfiles, records GitHub build provenance for the four installers, `latest.json` and `SHA256SUMS.txt`, attests the SBOM against the four installers, and creates or updates a draft GitHub release.
