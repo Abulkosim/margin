@@ -71,7 +71,7 @@ gh attestation verify "Margin_<version>_x64-setup.exe" --repo Abulkosim/margin
 
 ## Updates
 
-Margin checks GitHub Releases for a new version once a day. Turn this off with **Check for updates daily** in **Settings → General → Updates**, or check by hand there. Installing is always your choice; Margin downloads, verifies, and restarts only when you click install.
+Margin checks GitHub Releases for a new version once a day. Turn this off with **Check for updates daily** in **Settings → General → Updates**, or check by hand with **Check for updates** in the row below it, which also shows the installed version. Installing is always your choice; Margin downloads, verifies, and restarts only when you click **Install and restart**.
 
 Each update is signed with the project's update key, and Margin verifies the signature and version before installing. An altered or mismatched download is rejected and nothing is installed. Update signatures do not replace OS publisher signing, so a fresh manual install still shows the warnings above.
 
@@ -81,7 +81,7 @@ v0.1.1 and earlier have no updater; install the latest release once by hand.
 
 ## Uninstall
 
-First turn off **Start at login** in Margin's Settings, then right-click the Margin icon and choose **Quit Margin**.
+First turn off **Start at login** in Settings → General → Startup, then right-click the Margin icon and choose **Quit Margin**.
 
 **macOS.** Delete `Margin.app` from Applications. To remove settings, last-known usage, and history, delete:
 
