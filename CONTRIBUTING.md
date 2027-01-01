@@ -103,7 +103,8 @@ src-tauri/src/
 src-tauri/fixtures/    provider response fixtures
 src/
   App.vue, components/ popover, settings, history
-  design/, styles.css  tokens and controls
+  design/              shared design system (docs/design.md)
+  styles/              app styles, one file per view
   lib/                 state, formatting, demo data
 tests/unit/, tests/e2e/
 ```
