@@ -62,11 +62,20 @@ const restoreReason = computed(() => {
 const formError = ref<string | null>(null)
 const choosing = ref(false)
 const hiddenNote = computed(() => props.hiddenCount === 1 ? '1 removed account hidden from Find accounts' : `${props.hiddenCount} removed accounts hidden from Find accounts`)
-const selectedMode = computed(() => props.settings.trayMode === 'pinned' ? props.settings.pinnedAccountId ?? 'lowest' : 'lowest')
+const everyAccount = computed(() => isMac && props.settings.trayStyle === 'number')
+const selectedMode = computed(() => {
+  if (props.settings.trayMode === 'all') return everyAccount.value ? 'all' : 'lowest'
+  return props.settings.trayMode === 'pinned' ? props.settings.pinnedAccountId ?? 'lowest' : 'lowest'
+})
 const trayOptions = computed(() => [
   { value: 'lowest', label: 'Lowest remaining' },
+  ...(everyAccount.value ? [{ value: 'all', label: 'Every account' }] : []),
   ...props.accounts.map(account => ({ value: account.id, label: account.label, description: providerName(account.provider) })),
 ])
+const styleOptions: { value: Settings['trayStyle']; label: string }[] = [
+  { value: 'number', label: 'Number' },
+  { value: 'ring', label: 'Ring' },
+]
 const metricOptions: { value: Settings['trayMetric']; label: string }[] = [
   { value: 'core', label: 'Session + weekly' },
   { value: 'session', label: 'Session' },
@@ -180,6 +189,7 @@ async function setIntervalSetting(selection: string, key: 'pollIntervalSeconds' 
 
 async function setTray(value: string): Promise<void> {
   if (value === 'lowest') await patchSettings({ trayMode: 'lowest', pinnedAccountId: null })
+  else if (value === 'all' && everyAccount.value) await patchSettings({ trayMode: 'all', pinnedAccountId: null })
   else {
     const id = accountIdSchema.safeParse(value)
     if (id.success && props.accounts.some(account => account.id === id.data)) await patchSettings({ trayMode: 'pinned', pinnedAccountId: id.data })
@@ -189,6 +199,11 @@ async function setTray(value: string): Promise<void> {
 async function setMetric(value: string): Promise<void> {
   const metric = metricOptions.find(option => option.value === value)
   if (metric) await patchSettings({ trayMetric: metric.value })
+}
+
+async function setStyle(value: string): Promise<void> {
+  const style = styleOptions.find(option => option.value === value)
+  if (style) await patchSettings({ trayStyle: style.value })
 }
 
 async function setLayout(value: string): Promise<void> {
@@ -308,14 +323,18 @@ async function confirmRemove(): Promise<void> {
           <div class="section-head"><h2 class="section-label">Tray</h2></div>
           <div class="group">
             <div class="row settings-row">
-              <div class="row-copy"><label class="row-title" for="tray-account">Tray account</label><p class="row-hint">Which account the icon follows.</p></div>
+              <div class="row-copy"><label class="row-title" for="tray-account">Tray account</label><p class="row-hint">{{ selectedMode === 'all' ? 'One number per account, in Accounts order.' : 'Which account the icon follows.' }}</p></div>
               <AppSelect id="tray-account" :model-value="selectedMode" :options="trayOptions" :disabled="busy" @update:model-value="setTray"/>
             </div>
             <div class="row settings-row">
               <div class="row-copy"><label class="row-title" for="tray-metric">Tray shows</label><p class="row-hint">Which limits the icon counts.</p></div>
               <AppSelect id="tray-metric" :model-value="settings.trayMetric" :options="metricOptions" :disabled="busy" @update:model-value="setMetric"/>
             </div>
-            <div v-if="isMac" class="row settings-row">
+            <div class="row settings-row">
+              <div class="row-copy"><label class="row-title" for="tray-style">Tray style</label><p class="row-hint">{{ settings.trayStyle === 'number' ? 'Percent left over a meter.' : 'A ring that drains.' }}</p></div>
+              <AppSelect id="tray-style" :model-value="settings.trayStyle" :options="styleOptions" :disabled="busy" @update:model-value="setStyle"/>
+            </div>
+            <div v-if="isMac && settings.trayStyle === 'ring'" class="row settings-row">
               <div class="row-copy"><div id="tray-percent-label" class="row-title">Show percentage next to icon</div></div>
               <AppSwitch :model-value="settings.trayShowPercent" aria-labelledby="tray-percent-label" :disabled="busy" @update:model-value="patchSettings({ trayShowPercent: $event })"/>
             </div>

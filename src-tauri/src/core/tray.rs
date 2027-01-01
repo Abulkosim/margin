@@ -2,9 +2,10 @@ use super::time::{self, Timestamp};
 use super::{
     model::{Account, CoreWindow, UsageWindow, WindowScope},
     notifications::{reset_clock, Clock12h},
+    numeral::{self, numbers_rgba, Cell},
     poller,
     ring::{ring_rgba, IconStyle},
-    settings::{Settings, TrayMetric, TrayMode},
+    settings::{Settings, TrayMetric, TrayMode, TrayStyle},
 };
 use crate::runtime::{AppState, Runtime};
 use serde::Serialize;
@@ -25,24 +26,21 @@ use tauri_plugin_positioner::{Position, WindowExt};
 struct Presentation {
     revision: u64,
     pixels: Vec<u8>,
+    width: u32,
     tooltip: String,
     #[cfg(target_os = "macos")]
     title: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct RingKey {
-    size: u32,
-    style: IconStyle,
+struct Reading {
     stale: bool,
     tenths: Option<i32>,
 }
 
-impl RingKey {
-    fn new(size: u32, amount: Option<f64>, stale: bool, style: IconStyle) -> Self {
+impl Reading {
+    fn new(amount: Option<f64>, stale: bool) -> Self {
         Self {
-            size,
-            style,
             stale,
             tenths: amount
                 .filter(|amount| amount.is_finite())
@@ -50,30 +48,81 @@ impl RingKey {
         }
     }
 
-    fn render(self) -> Vec<u8> {
-        ring_rgba(
+    fn amount(self) -> Option<f64> {
+        self.tenths.map(|tenths| f64::from(tenths) / 10.0)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct IconKey {
+    size: u32,
+    style: IconStyle,
+    numbers: bool,
+    square: bool,
+    readings: Vec<Reading>,
+}
+
+impl IconKey {
+    fn ring(size: u32, amount: Option<f64>, stale: bool, style: IconStyle) -> Self {
+        Self {
+            size,
+            style,
+            numbers: false,
+            square: true,
+            readings: vec![Reading::new(amount, stale)],
+        }
+    }
+
+    fn numbers(size: u32, readings: Vec<Reading>, style: IconStyle, square: bool) -> Self {
+        Self {
+            size,
+            style,
+            numbers: true,
+            square,
+            readings,
+        }
+    }
+
+    fn render(&self) -> (u32, Vec<u8>) {
+        if self.numbers {
+            let cells: Vec<Cell> = self
+                .readings
+                .iter()
+                .map(|reading| Cell {
+                    remaining: reading.amount(),
+                    stale: reading.stale,
+                })
+                .collect();
+            return numbers_rgba(self.size, &cells, self.style, self.square);
+        }
+        let reading = self
+            .readings
+            .first()
+            .copied()
+            .unwrap_or(Reading::new(None, false));
+        (
             self.size,
-            self.tenths.map(|tenths| f64::from(tenths) / 10.0),
-            self.stale,
-            self.style,
+            ring_rgba(self.size, reading.amount(), reading.stale, self.style),
         )
     }
 }
 
-fn cached_ring(cache: &mut Option<(RingKey, Vec<u8>)>, key: RingKey) -> (Vec<u8>, bool) {
-    if let Some((_, pixels)) = cache.as_ref().filter(|(cached, _)| *cached == key) {
-        return (pixels.clone(), false);
+type Rendered = (u32, Vec<u8>);
+
+fn cached_icon(cache: &mut Option<(IconKey, Rendered)>, key: IconKey) -> (Rendered, bool) {
+    if let Some((_, rendered)) = cache.as_ref().filter(|(cached, _)| *cached == key) {
+        return (rendered.clone(), false);
     }
-    let pixels = key.render();
-    *cache = Some((key, pixels.clone()));
-    (pixels, true)
+    let rendered = key.render();
+    *cache = Some((key, rendered.clone()));
+    (rendered, true)
 }
 
 #[derive(Default)]
 pub struct Visibility {
     pub last_blur: Mutex<Option<Instant>>,
     presentation: Mutex<Presentation>,
-    ring: Mutex<Option<(RingKey, Vec<u8>)>>,
+    icon: Mutex<Option<(IconKey, Rendered)>>,
     pub placement: Mutex<PopoverPlacement>,
     content_height: Mutex<Option<f64>>,
     seen: Mutex<Seen>,
@@ -357,9 +406,11 @@ fn taskbar_style() -> IconStyle {
     IconStyle::DarkTaskbar
 }
 
-fn icon_size(app: &AppHandle) -> u32 {
+const BAR_NUMBER_HEIGHT: u32 = 44;
+
+fn icon_size(app: &AppHandle, numbers: bool) -> u32 {
     if cfg!(target_os = "macos") {
-        return 36;
+        return if numbers { BAR_NUMBER_HEIGHT } else { 36 };
     }
     let scale = app
         .primary_monitor()
@@ -370,11 +421,69 @@ fn icon_size(app: &AppHandle) -> u32 {
 }
 
 pub fn percent_label(amount: f64) -> String {
-    if amount > 0.0 && amount < 1.0 {
-        "<1".into()
-    } else {
-        format!("{:.0}", amount.floor())
+    numeral::label(amount)
+}
+
+/// The accounts the tray draws: one, or with "Every account" each of the first few in
+/// Accounts order. Only a menu bar has room for more than one number.
+pub fn shown<'a>(
+    accounts: &'a [Account],
+    settings: &Settings,
+    now: Timestamp,
+    wide: bool,
+) -> Vec<&'a Account> {
+    if wide && settings.tray_mode == TrayMode::All && settings.tray_style == TrayStyle::Number {
+        return accounts.iter().take(numeral::MAX_CELLS).collect();
     }
+    selected(accounts, settings, now).into_iter().collect()
+}
+
+fn reading(account: &Account, settings: &Settings, now: Timestamp) -> Reading {
+    Reading::new(
+        remaining(account, settings.tray_metric, now),
+        stale(account, settings, now),
+    )
+}
+
+fn icon_key(
+    size: u32,
+    accounts: &[&Account],
+    settings: &Settings,
+    now: Timestamp,
+    style: IconStyle,
+    wide: bool,
+) -> IconKey {
+    let readings: Vec<Reading> = accounts
+        .iter()
+        .map(|account| reading(account, settings, now))
+        .collect();
+    match settings.tray_style {
+        TrayStyle::Number => IconKey::numbers(size, readings, style, !wide),
+        TrayStyle::Ring => {
+            let reading = readings
+                .first()
+                .copied()
+                .unwrap_or(Reading::new(None, false));
+            IconKey::ring(size, reading.amount(), reading.stale, style)
+        }
+    }
+}
+
+fn summary_tooltip(accounts: &[&Account], settings: &Settings, now: Timestamp) -> String {
+    let parts: Vec<String> = accounts
+        .iter()
+        .map(|account| {
+            let label: String = account.label.chars().take(32).collect();
+            match remaining(account, settings.tray_metric, now) {
+                Some(amount) if stale(account, settings, now) => {
+                    format!("{label} {}% last known", percent_label(amount))
+                }
+                Some(amount) => format!("{label} {}%", percent_label(amount)),
+                None => format!("{label} unavailable"),
+            }
+        })
+        .collect();
+    format!("Margin · {} · remaining", parts.join(" · "))
 }
 
 /// How long ago a timestamp was, in the popover's wording.
@@ -503,22 +612,29 @@ fn tooltip(
 
 pub fn update(app: &AppHandle, state: &AppState) {
     let now = time::now();
-    let account = selected(&state.accounts, &state.settings, now);
-    let window =
-        account.and_then(|account| limiting_window(account, state.settings.tray_metric, now));
-    let amount = window.map(|window| 100.0 - window.used_percent);
-    let is_stale = account.is_some_and(|account| stale(account, &state.settings, now));
-    let size = icon_size(app);
-    let key = RingKey::new(size, amount, is_stale, icon_style());
-    let pixels = match app.state::<Visibility>().ring.lock() {
-        Ok(mut cache) => cached_ring(&mut cache, key).0,
+    let settings = &state.settings;
+    let wide = cfg!(target_os = "macos");
+    let accounts = shown(&state.accounts, settings, now, wide);
+    let account = accounts.first().copied();
+    let window = account.and_then(|account| limiting_window(account, settings.tray_metric, now));
+    let is_stale = account.is_some_and(|account| stale(account, settings, now));
+    let numbers = settings.tray_style == TrayStyle::Number;
+    let size = icon_size(app, numbers);
+    let key = icon_key(size, &accounts, settings, now, icon_style(), wide);
+    let (width, pixels) = match app.state::<Visibility>().icon.lock() {
+        Ok(mut cache) => cached_icon(&mut cache, key).0,
         Err(_) => key.render(),
     };
     #[cfg(target_os = "macos")]
-    let title = amount
-        .filter(|_| state.settings.tray_show_percent)
+    let title = window
+        .map(|window| 100.0 - window.used_percent)
+        .filter(|_| settings.tray_show_percent && !numbers)
         .map(|amount| format!("{}%", percent_label(amount)));
-    let tooltip = tooltip(account, window, is_stale, now, Clock12h::system());
+    let tooltip = if accounts.len() > 1 {
+        summary_tooltip(&accounts, settings, now)
+    } else {
+        tooltip(account, window, is_stale, now, Clock12h::system())
+    };
     let revision = state.revision;
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || {
@@ -533,11 +649,12 @@ pub fn update(app: &AppHandle, state: &AppState) {
             return;
         }
         previous.revision = revision;
-        if previous.pixels != pixels {
+        if previous.pixels != pixels || previous.width != width {
             let updated =
-                tray.set_icon_templated(Some(Image::new_owned(pixels.clone(), size, size)));
+                tray.set_icon_templated(Some(Image::new_owned(pixels.clone(), width, size)));
             if updated.is_ok() {
                 previous.pixels = pixels;
+                previous.width = width;
             }
         }
         if previous.tooltip != tooltip && tray.set_tooltip(Some(&tooltip)).is_ok() {
@@ -738,8 +855,10 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     )?;
     TrayIconBuilder::with_id("margin")
         .icon_templated({
-            let size = icon_size(app);
-            Image::new_owned(ring_rgba(size, None, false, icon_style()), size, size)
+            let size = icon_size(app, true);
+            let wide = cfg!(target_os = "macos");
+            let (width, pixels) = IconKey::numbers(size, Vec::new(), icon_style(), !wide).render();
+            Image::new_owned(pixels, width, size)
         })
         .tooltip("Margin · Checking accounts")
         .menu(&menu)
@@ -1218,29 +1337,131 @@ mod tests {
     }
 
     #[test]
-    fn identical_ring_inputs_reuse_the_last_render() {
+    fn identical_icon_inputs_reuse_the_last_render() {
         let mut cache = None;
-        let key = RingKey::new(36, Some(42.31), false, IconStyle::Template);
-        let (first, rendered) = cached_ring(&mut cache, key);
+        let key = IconKey::ring(36, Some(42.31), false, IconStyle::Template);
+        let (first, rendered) = cached_icon(&mut cache, key.clone());
         assert!(rendered);
-        let (again, rendered) = cached_ring(
+        let (again, rendered) = cached_icon(
             &mut cache,
-            RingKey::new(36, Some(42.34), false, IconStyle::Template),
+            IconKey::ring(36, Some(42.34), false, IconStyle::Template),
         );
         assert!(!rendered);
         assert_eq!(first, again);
+        let numbers = |readings: &[(Option<f64>, bool)], square| {
+            IconKey::numbers(
+                44,
+                readings
+                    .iter()
+                    .map(|(amount, stale)| Reading::new(*amount, *stale))
+                    .collect(),
+                IconStyle::Template,
+                square,
+            )
+        };
         for changed in [
-            RingKey::new(32, Some(42.3), false, IconStyle::Template),
-            RingKey::new(32, Some(42.3), true, IconStyle::Template),
-            RingKey::new(32, Some(42.3), true, IconStyle::DarkTaskbar),
-            RingKey::new(32, Some(12.0), true, IconStyle::DarkTaskbar),
-            RingKey::new(32, None, true, IconStyle::DarkTaskbar),
+            IconKey::ring(32, Some(42.3), false, IconStyle::Template),
+            IconKey::ring(32, Some(42.3), true, IconStyle::Template),
+            IconKey::ring(32, Some(42.3), true, IconStyle::DarkTaskbar),
+            IconKey::ring(32, Some(12.0), true, IconStyle::DarkTaskbar),
+            IconKey::ring(32, None, true, IconStyle::DarkTaskbar),
+            numbers(&[(Some(42.3), false)], false),
+            numbers(&[(Some(42.3), false), (Some(87.0), false)], false),
+            numbers(&[(Some(42.3), false), (Some(87.0), true)], false),
+            numbers(&[(Some(42.3), false)], true),
         ] {
-            assert!(cached_ring(&mut cache, changed).1);
+            assert!(cached_icon(&mut cache, changed).1);
         }
         assert_eq!(
             key.render(),
-            ring_rgba(36, Some(42.3), false, IconStyle::Template)
+            (36, ring_rgba(36, Some(42.3), false, IconStyle::Template))
+        );
+        let two = numbers(&[(Some(42.3), false), (None, false)], false);
+        let (width, pixels) = two.render();
+        assert_eq!(width, numeral::width(44, 2, false));
+        assert_eq!(pixels.len(), (width * 44 * 4) as usize);
+    }
+
+    #[test]
+    fn every_account_shows_each_one_in_order_only_where_there_is_room() {
+        let now = time::now();
+        let accounts: Vec<Account> = ["claude", "codex", "c", "d", "e"]
+            .into_iter()
+            .zip([58.0, 13.0, 40.0, 41.0, 42.0])
+            .map(|(id, used)| account(id, &[used]))
+            .collect();
+        let ids = |settings: &Settings, wide| -> Vec<String> {
+            shown(&accounts, settings, now, wide)
+                .into_iter()
+                .map(|account| account.id.clone())
+                .collect()
+        };
+        let mut settings = Settings {
+            tray_mode: TrayMode::All,
+            ..Settings::default()
+        };
+        assert_eq!(ids(&settings, true), ["claude", "codex", "c", "d"]);
+        assert_eq!(ids(&settings, false), ["claude"]);
+        settings.tray_style = TrayStyle::Ring;
+        assert_eq!(ids(&settings, true), ["claude"]);
+        settings.tray_style = TrayStyle::Number;
+        settings.tray_mode = TrayMode::Lowest;
+        assert_eq!(ids(&settings, true), ["claude"]);
+        settings.tray_mode = TrayMode::Pinned;
+        settings.pinned_account_id = Some("codex".into());
+        assert_eq!(ids(&settings, true), ["codex"]);
+        assert!(shown(&[], &settings, now, true).is_empty());
+    }
+
+    #[test]
+    fn the_icon_carries_one_reading_per_shown_account() {
+        let now = time::now();
+        let mut accounts = vec![account("claude", &[58.0]), account("codex", &[13.0])];
+        accounts[1].error = Some(UsageError::new("network", "Offline"));
+        let mut settings = Settings {
+            tray_mode: TrayMode::All,
+            ..Settings::default()
+        };
+        let both = shown(&accounts, &settings, now, true);
+        let key = icon_key(44, &both, &settings, now, IconStyle::Template, true);
+        assert_eq!(
+            key,
+            IconKey::numbers(
+                44,
+                vec![
+                    Reading::new(Some(42.0), false),
+                    Reading::new(Some(87.0), true)
+                ],
+                IconStyle::Template,
+                false
+            )
+        );
+        assert_eq!(
+            summary_tooltip(&both, &settings, now),
+            "Margin · claude 42% · codex 87% last known · remaining"
+        );
+        accounts[1].snapshot = None;
+        let both = shown(&accounts, &settings, now, true);
+        assert_eq!(
+            summary_tooltip(&both, &settings, now),
+            "Margin · claude 42% · codex unavailable · remaining"
+        );
+        settings.tray_style = TrayStyle::Ring;
+        let one = shown(&accounts, &settings, now, true);
+        assert_eq!(
+            icon_key(36, &one, &settings, now, IconStyle::Template, true),
+            IconKey::ring(36, Some(42.0), false, IconStyle::Template)
+        );
+        assert_eq!(
+            icon_key(
+                44,
+                &[],
+                &Settings::default(),
+                now,
+                IconStyle::Template,
+                true
+            ),
+            IconKey::numbers(44, Vec::new(), IconStyle::Template, false)
         );
     }
 

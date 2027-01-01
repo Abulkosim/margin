@@ -331,7 +331,7 @@ const shots: Shot[] = [
     await page.getByRole('switch', { name: 'Fast usage alerts' }).click()
     await section(page, 'Notifications')
   } },
-  ...['overview-layout', 'account-order', 'tray-account', 'tray-metric', 'refresh-interval', 'idle-interval'].map(id => ({
+  ...['overview-layout', 'account-order', 'tray-account', 'tray-metric', 'tray-style', 'refresh-interval', 'idle-interval'].map(id => ({
     name: `menu-${id}`, url: '/?demo=1', run: async (page: Page) => {
       await settings(page)
       const trigger = page.locator(`#${id}`)
