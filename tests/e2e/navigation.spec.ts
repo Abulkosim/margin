@@ -44,10 +44,11 @@ const cardNames = (page: Page) => page.locator('.account-card h2')
 const rowNames = (page: Page) => page.locator('.compact-label')
 const row = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name}, `) })
 
-test('cards show the account email beside the plan without extra tab stops', async ({ page }) => {
+test('cards show the plan beside the name and the email under it without extra tab stops', async ({ page }) => {
   await page.goto('/?demo=1&order=added')
   const personal = page.getByRole('article', { name: 'Personal, Claude' })
-  await expect(personal.locator('.account-subline')).toHaveText('alex@example.com·Max 5×')
+  await expect(personal.locator('.account-title')).toHaveText('PersonalMax 5×Active')
+  await expect(personal.locator('.account-subline')).toHaveText('alex@example.com')
   await expect(personal.locator('h2')).not.toHaveAttribute('tabindex')
   await expect(personal.locator('.quota-reset').first()).not.toHaveAttribute('tabindex')
   await expect(page.getByRole('article', { name: 'Work, Codex' }).locator('.account-email')).toHaveText('alex@studio.example')
@@ -116,6 +117,7 @@ test('rows keep their place on updates and re-sort after a long hide', async ({ 
 
 test('reopening after a minute resets the view; a quick reopen keeps it', async ({ page }) => {
   await installBridge(page, bridgeState('compact', 'compact'))
+  await page.setViewportSize({ width: 420, height: 420 })
   await page.goto('/')
   await row(page, 'Work').click()
   await expect(row(page, 'Work')).toHaveAttribute('aria-expanded', 'true')
