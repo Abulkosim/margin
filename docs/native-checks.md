@@ -8,11 +8,11 @@ Use dedicated test accounts for checks 5 to 7, not sign-ins you depend on. Margi
 
 ## Both platforms
 
-1. **Test notification.** Settings → General → Notifications → **Send test notification**.
-   Expected: a notification titled "Margin · Test notification" appears, and Settings says "Sent at …". This is the first check to run on each new macOS version, because the notification plugin uses Apple's deprecated `NSUserNotification` API, which reports no errors. If "Sent at …" shows and nothing appears after allowing Margin in the system's settings and turning off Focus or Do not disturb, record a failure: alerts are not reaching you on this OS.
+1. **Test notification.** Settings → General → Notifications → Test notification → **Send test**.
+   Expected: a notification titled "Margin · Test notification" appears, and the row says "Sent at …". This is the first check to run on each new macOS version, because the notification plugin uses Apple's deprecated `NSUserNotification` API, which reports no errors. If "Sent at …" shows and nothing appears after allowing Margin in the system's settings and turning off Focus or Do not disturb, record a failure: alerts are not reaching you on this OS.
 2. **Permission off.** Turn Margin's notifications off in System Settings → Notifications (Windows: Settings → System → Notifications), then send a test.
    Expected: nothing appears. Margin still says "Sent at …", since desktop systems don't report this to it. Turn notifications back on.
-3. **Real threshold or run-out alert.** Choose a **Notify at** value below the account's remaining percentage. Use the account until it crosses that threshold.
+3. **Real threshold or run-out alert.** In Settings → General → Notifications, choose a **Notify at** level below the account's remaining percentage. Use the account until it crosses that threshold.
    Expected: one notification such as "Work · Session 19% left" within one refresh, and no second one on later refreshes. For a run-out warning, use an account quickly with **Run-out warnings** on: "Work · Session runs out around 16:30". Also record a fast usage alert if one fires.
 4. **Not-updating alert.** Needs a Claude account and a Codex account that both read fine, **Not updating alerts** on, and Margin not sleeping. This blocks Claude Code on the machine during the test.
    - Block on Mac: `printf '0.0.0.0 api.anthropic.com\n:: api.anthropic.com\n' | sudo tee -a /etc/hosts`, then `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder`.
@@ -38,7 +38,7 @@ Use dedicated test accounts for checks 5 to 7, not sign-ins you depend on. Margi
 
 8. **Install.** Run `Margin_<version>_x64-setup.exe`, past SmartScreen with **More info → Run anyway**.
    Expected: Margin starts in the tray with no console window. Also install the MSI once.
-9. **In-app update.** Install the previous release, then Settings → **Check for updates** → install.
+9. **In-app update.** Install the previous release, then Settings → General → Updates → **Check for updates**, then **Install and restart**.
    Expected: Margin restarts on the new version with accounts and settings kept.
 10. **Toast.** A test notification on Windows 11, and on Windows 10 if available.
     Expected: the toast names Margin. Clicking it while on screen opens the popover.

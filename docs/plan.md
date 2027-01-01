@@ -4,9 +4,9 @@ Written 2026-10-22 from a code audit, competitor/user-demand research, and distr
 
 ## Where we stand
 
-Updated 2026-11-22.
+Updated 2026-11-22; the release line below on 2027-01-01.
 
-- v0.11.0 shipped 2026-11-10 and is current ([CHANGELOG.md](../CHANGELOG.md)). Since then `main` has only dependency updates. Automated checks for each release are in [verification.md](verification.md).
+- v0.12.1 shipped 2026-12-28 and is current ([CHANGELOG.md](../CHANGELOG.md)). v0.13.0, the rebuilt interface (Phase 8), is prepared and not tagged. Automated checks for each release are in [verification.md](verification.md).
 - Nothing has run on a real Mac or Windows machine since v0.8.1. Owner checks: [native-checks.md](native-checks.md), tracked in [#45](https://github.com/Abulkosim/margin/issues/45) (open, last updated 2026-11-10).
 - 4 stars. The three listings from 3.12 are still open.
 - Space is crowded (CodexBar 22.7k★, ccusage 19k★, dozens of 0–3-point Show HNs). Anthropic/OpenAI now show single-account usage natively.
@@ -137,6 +137,29 @@ Status 2026-11-22: 7.1–7.3 merged in #38–#40 and shipped in v0.10.0, which t
   Verify: e2e; secret-leak test on the report; a fresh install returns after a reboot 👤.
 - [ ] **7.4 Launch again with proof (S, mostly 👤).** v0.11.0 is out; starts once the 7.1 and 7.2 native checks in #45 pass. 20-second recording of the real app at the top of the README and site; turn on the Homebrew tap (3.7); follow up on the open listings (3.12); space the posts (3.13). Follow five real users from install to day 7 and fix what repeats before adding features.
   Verify: five install outcomes and day-7 answers recorded; 150+ unique visitors, 50+ installer downloads and a first outside issue within 14 days. These targets are estimates.
+
+## Phase 8 — One design system with Wick (v0.13.0) ⛳
+
+Owner direction 2026-12: Margin and its sibling Wick share one design system, approved from mockups. Every screen was rebuilt on it; features and behaviour stayed. The specification is [design.md](design.md).
+
+- [x] **8.1 Shared design system.** Tokens, base, controls, components, one icon set and the select, switch and tooltip parts, identical in both repositories. Neutral surfaces, colour only as a signal.
+  Verify: `tests/unit/design.test.ts` fails when a shared file drifts from `src/design/CHECKSUM`. Done 2027-01-01.
+- [x] **8.2 Popover shell and overview.** Provider filters are tabs with counts, the footer carries the status, the first read shows account-shaped placeholders and "Reading accounts", empty and unavailable states have one sentence and one action, toasts sit over the footer.
+  Verify: `tests/e2e/popover.spec.ts`, `toast.spec.ts` and the walk. Done 2027-01-01.
+- [x] **8.3 Account card.** One group per account: head row with plan and state badges and an always-visible pin, one aligned row per limit, model limits and reset grants as chips, History and details toggles in the foot. A limit past its reset shows a dashed track and a dash.
+  Verify: `tests/e2e/account-card.spec.ts`. Done 2027-01-01.
+- [x] **8.4 Compact table.** One group of rows under quiet column heads. Right arrow opens the focused row, Left arrow closes it.
+  Verify: `tests/e2e/compact.spec.ts`. Done 2027-01-01.
+- [x] **8.5 History chart.** Clock-time marks, amber at 20% or less, shaded gaps, dashed new-period marker, and a legend.
+  Verify: `tests/e2e/history.spec.ts`, `tests/unit/history-ticks.test.ts`. Done 2027-01-01.
+- [x] **8.6 Settings.** Sections of rows. Tray and Refresh are separate sections, alert levels are one multi-select row, the version sits in the Updates row, accounts are renamed in the row and Add account opens in place.
+  Verify: `tests/e2e/controls.spec.ts`, `notifications.spec.ts`, `updater.spec.ts`, `make-active.spec.ts`. Done 2027-01-01.
+- [x] **8.7 Site.** `site/index.html` rebuilt on the same tokens.
+  Verify: `node scripts/check-docs.mjs`; the screenshot stage viewed with the new captures at 1280 px in light and dark. Done 2027-01-01.
+- [x] **8.8 Screenshots, docs and changelog.** Every image in `docs/images` (except `tray/`) and `site/og.png` retaken by `scripts/screenshots.mjs`; README, install notes, native checks and `screenshots.md` match the rebuilt interface; `changelogs/v0.13.0.md` written.
+  Verify: each image viewed; `node scripts/check-release.mjs v0.13.0` and `node scripts/check-docs.mjs` pass. Done 2027-01-01 on Linux, Chromium only; counts in [verification.md](verification.md).
+- [ ] **8.9 Release v0.13.0.** Merge, CI green on `main` (WebKit, macOS and Windows jobs), annotated tag, draft checks, checksums, the updater install test on a Mac, then publish on the owner's word 👤.
+  Verify: [verification.md](verification.md) entry completed. The rebuilt interface has not run in the native window on a Mac or Windows; the checks in [native-checks.md](native-checks.md) are pending 👤 ([#45](https://github.com/Abulkosim/margin/issues/45)).
 
 ## Explicitly not doing
 

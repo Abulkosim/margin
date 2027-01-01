@@ -52,7 +52,7 @@ async function findDefects(page: Page): Promise<Defect[]> {
         if (color[3] > 0) layers.push(color)
         if (color[3] >= 1) break
       }
-      let result: Rgba = document.documentElement.dataset.theme === 'dark' ? [27, 32, 29, 1] : [245, 246, 241, 1]
+      let result: Rgba = document.documentElement.dataset.theme === 'dark' ? [16, 17, 19, 1] : [246, 246, 247, 1]
       for (const layer of layers.reverse()) result = blend(layer, result)
       return result
     }
@@ -322,7 +322,7 @@ const shots: Shot[] = [
     await page.getByRole('button', { name: 'Remove Studio', exact: true }).click()
   } },
   { name: 'settings-general', url: '/?demo=1', all: true, run: page => settings(page) },
-  ...['Tray & refresh', 'Notifications', 'Startup', 'Updates', 'Support'].map(heading => ({
+  ...['Tray', 'Refresh', 'Notifications', 'Startup', 'Updates', 'Support'].map(heading => ({
     name: `settings-${heading.toLowerCase().replace(/[^a-z]+/g, '-')}`, url: '/?demo=1', run: async (page: Page) => { await settings(page); await section(page, heading) },
   })),
   { name: 'settings-fast-usage', url: '/?demo=1', run: async page => {

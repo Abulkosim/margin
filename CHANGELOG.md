@@ -2,6 +2,7 @@
 
 | Version | Date (UTC) | Changes |
 | --- | --- | --- |
+| [v0.13.0](changelogs/v0.13.0.md) | 2027-01-01 | New look for every screen, arrow keys for compact rows, clearer history chart, Settings in sections of rows. |
 | [v0.12.1](changelogs/v0.12.1.md) | 2026-12-28 | Layout shortcuts keep saved settings, failed copies of sign-in commands show an error, security update. |
 | [v0.12.0](changelogs/v0.12.0.md) | 2026-11-22 | Safer Make active recovery, alerts after clock fixes, matching reset days and rounding, menu keyboard fix, better contrast and narrow layouts. |
 | [v0.11.0](changelogs/v0.11.0.md) | 2026-11-10 | Bundled Inter font, accessible toasts, clearer focus and copy, lighter history reloads, internal cleanup. |

@@ -69,8 +69,16 @@ const latestFetch = computed(() => {
   const timestamps = state.value.accounts.flatMap(account => account.snapshot ? [account.snapshot.fetchedAt] : [])
   return timestamps.sort((a, b) => Date.parse(b) - Date.parse(a)).at(0)
 })
+const modifierKey = isWindows ? 'Ctrl' : '⌘'
 const showsAttention = computed(() => !refreshing.value && !connectionError.value && staleCount.value > 0)
+const statusTone = computed(() => {
+  if (loading.value || refreshing.value) return 'working'
+  if (connectionError.value || staleCount.value) return 'warning'
+  return latestFetch.value ? 'current' : 'idle'
+})
+const statusDot = computed(() => ({ working: 'dot-pulse', warning: 'dot-warning', current: 'dot-accent', idle: 'dot-hollow' })[statusTone.value])
 const status = computed(() => {
+  if (loading.value) return 'Reading accounts'
   if (refreshing.value) return 'Checking usage'
   if (connectionError.value) return 'Connection interrupted'
   if (staleCount.value) return `${staleCount.value} ${staleCount.value === 1 ? 'account needs' : 'accounts need'} attention`
@@ -287,60 +295,108 @@ onUnmounted(() => {
 <template>
   <TooltipProvider :delay-duration="350">
   <div class="preview-stage" :class="{ 'desktop-stage': desktop && !demo }">
-    <div v-if="!desktop && !demo" class="desktop-gate">
-      <span class="gate-logo"><AppIcon name="margin" :size="36"/></span>
-      <p class="eyebrow">CLAUDE + CODEX</p><h1>Track your usage.</h1>
-      <p class="gate-description">See account limits and reset times in the macOS menu bar or Windows system tray.</p>
-      <a class="button button-primary" href="https://github.com/Abulkosim/margin/releases" target="_blank" rel="noopener noreferrer">Download Margin<AppIcon name="external" :size="14"/></a>
-      <a class="preview-link" href="?demo=1">Preview <span>with sample data</span><AppIcon name="chevron" :size="12"/></a>
-      <p class="gate-footnote">Reads CLI sign-ins. Changes them only when you ask.</p>
-    </div>
+    <main v-if="!desktop && !demo" class="popover empty desktop-gate">
+      <span class="empty-glyph"><AppIcon name="margin" :size="18"/></span>
+      <h1>Margin is a desktop app</h1>
+      <p>It shows Claude and Codex limits and reset times in the macOS menu bar or Windows system tray.</p>
+      <div class="gate-actions">
+        <a class="button button-primary button-large" href="https://github.com/Abulkosim/margin/releases" target="_blank" rel="noopener noreferrer">Download Margin<AppIcon name="external" :size="13"/></a>
+        <a class="text-button" href="?demo=1">Preview with sample data<AppIcon name="chevron-right" :size="13"/></a>
+      </div>
+      <p class="gate-note">Reads CLI sign-ins. Changes them only when you ask.</p>
+    </main>
 
     <div v-else ref="shell" class="app-shell" :class="{ 'is-preview': demo, 'fit-content': fitsContent }" :data-fit-height="fitHeight">
       <div v-if="demo || nativeArrowX !== null" class="popover-arrow" :style="demo ? undefined : nativeArrowStyle" aria-hidden="true"/>
       <div ref="popover" class="popover">
-        <div v-if="state.recovery" class="notice-banner recovery-banner" role="alert"><AppIcon name="alert" :size="13"/><div><p>Settings file couldn’t be read. Reset keeps a backup next to it.</p><p v-if="state.notice" class="recovery-detail">{{ state.notice }}</p><button class="button button-small" :disabled="busy" @click="resetStore">Back up and reset settings</button></div></div>
-        <div v-else-if="state.notice" class="notice-banner" role="alert"><AppIcon name="alert" :size="13"/><span>{{ state.notice }}</span></div>
+        <div v-if="state.recovery" class="banner notice-banner" role="alert">
+          <AppIcon name="alert" :size="14"/>
+          <div class="banner-copy">
+            <p>Settings file couldn’t be read. Reset keeps a backup next to it.</p>
+            <p v-if="state.notice" class="recovery-detail">{{ state.notice }}</p>
+            <button class="button button-small" :disabled="busy" @click="resetStore">Back up and reset settings</button>
+          </div>
+        </div>
+        <div v-else-if="state.notice" class="banner notice-banner" role="alert"><AppIcon name="alert" :size="14"/><span>{{ state.notice }}</span></div>
         <template v-if="page === 'overview'">
-          <h1 class="sr-only">Usage remaining</h1>
-          <header class="app-header"><div class="wordmark"><AppIcon name="margin" :size="18"/><span>margin</span></div><div v-if="showFilters" class="account-filters" role="group" aria-label="Filter by provider"><button v-for="option in filterOptions" :key="option.id" :class="{ active: filter === option.id }" :aria-pressed="filter === option.id" @click="filter = option.id">{{ option.label }}<span>{{ counts[option.id] }}</span></button></div><div class="header-actions"><AppTooltip :text="refreshing ? 'Checking usage' : `Refresh usage (${isWindows ? 'Ctrl+R' : '⌘R'})`"><button class="icon-button refresh-button" :class="{ pulsing: refreshing }" aria-label="Refresh usage" :disabled="busy || refreshing" @click="refresh"><AppIcon name="refresh" :size="16"/></button></AppTooltip><AppTooltip :text="`Settings (${isWindows ? 'Ctrl+,' : '⌘,'})`"><button class="icon-button settings-button" :aria-label="updater.available.value ? 'Settings, update available' : 'Open settings'" @click="openSettings()"><AppIcon name="settings" :size="18"/><span v-if="updater.available.value" class="update-dot" aria-hidden="true"/></button></AppTooltip></div></header>
+          <header class="popover-header app-header">
+            <h1 :class="showFilters ? 'sr-only' : 'popover-title overview-title'">Usage remaining</h1>
+            <div v-if="showFilters" class="tabs account-filters" role="group" aria-label="Filter by provider">
+              <button v-for="option in filterOptions" :key="option.id" :aria-pressed="filter === option.id" @click="filter = option.id">{{ option.label }} <span class="count">{{ counts[option.id] }}</span></button>
+            </div>
+            <span class="spacer"/>
+            <AppTooltip :text="refreshing ? 'Checking usage' : 'Refresh usage'" :keys="refreshing ? undefined : [modifierKey, 'R']"><button class="icon-button" aria-label="Refresh usage" :disabled="busy || refreshing" @click="refresh"><AppIcon name="refresh" :size="16"/></button></AppTooltip>
+            <AppTooltip :text="updater.available.value ? 'Settings · update available' : 'Settings'" :keys="[modifierKey, ',']"><button class="icon-button settings-button" :aria-label="updater.available.value ? 'Settings, update available' : 'Open settings'" @click="openSettings()"><AppIcon name="settings" :size="16"/><span v-if="updater.available.value" class="update-dot" aria-hidden="true"/></button></AppTooltip>
+          </header>
 
           <main ref="scroller" class="accounts-scroll" :class="{ 'empty-scroll': !state.accounts.length }" aria-label="Account usage">
-            <div v-if="loading" class="initial-loading" role="status" aria-label="Loading accounts"><div v-for="index in 2" :key="index" class="skeleton-card"><div class="skeleton skeleton-heading"/><div class="skeleton skeleton-label"/><div class="skeleton skeleton-bar"/><div class="skeleton skeleton-label"/><div class="skeleton skeleton-bar"/></div><p>Reading your accounts…</p></div>
-            <div v-else-if="connectionError && !state.accounts.length" class="empty-state"><span class="load-error-symbol"><AppIcon name="alert" :size="28"/></span><h2>Accounts unavailable</h2><p>{{ connectionError }}</p><button class="button button-primary" :disabled="busy" @click="refresh"><AppIcon name="refresh" :size="14"/>Try again</button></div>
-            <div v-else-if="!state.accounts.length" class="empty-state"><div class="empty-illustration" aria-hidden="true"><div class="empty-orbit orbit-one"/><div class="empty-orbit orbit-two"/><span class="empty-provider empty-claude"><AppIcon name="claude" :size="24"/></span><span class="empty-provider empty-codex"><AppIcon name="codex" :size="23"/></span><span class="empty-center"><AppIcon name="margin" :size="27"/></span></div><h2>Add your accounts</h2><p>Connect Claude or Codex accounts already signed in on this device.</p><button class="button button-primary" :disabled="busy" @click="discover"><AppIcon name="refresh" :size="14"/>Find accounts</button><button class="text-button" @click="openSettings('accounts')">Add a config folder<AppIcon name="plus" :size="13"/></button><span class="empty-privacy">Reads CLI sign-ins. Changes them only when you ask.</span></div>
+            <div v-if="loading" class="loading-list" role="status" aria-label="Loading accounts">
+              <div v-for="index in 2" :key="index" class="group loading-group" aria-hidden="true">
+                <div class="row loading-head"><span class="bone bone-tile"/><div class="row-copy"><span class="bone bone-title"/><span class="bone bone-hint"/></div></div>
+                <div class="loading-quotas"><div v-for="line in 2" :key="line" class="loading-quota"><span class="bone bone-label"/><span class="bone bone-bar"/><span class="bone bone-value"/><span class="bone bone-meta"/></div></div>
+                <div class="loading-foot"><span class="bone bone-foot"/></div>
+              </div>
+            </div>
+            <div v-else-if="connectionError && !state.accounts.length" class="empty empty-state">
+              <span class="empty-glyph empty-glyph-warning"><AppIcon name="alert" :size="18"/></span>
+              <h2>Accounts unavailable</h2>
+              <p>{{ connectionError }}</p>
+              <div class="empty-actions"><button class="button button-primary button-large" :disabled="busy" @click="refresh"><AppIcon name="refresh" :size="14"/>Try again</button></div>
+            </div>
+            <div v-else-if="!state.accounts.length" class="empty empty-state">
+              <span class="empty-glyph"><AppIcon name="margin" :size="18"/></span>
+              <h2>Add your accounts</h2>
+              <p>Connect Claude or Codex accounts already signed in on this device.</p>
+              <div class="empty-actions">
+                <button class="button button-primary button-large" :disabled="busy" @click="discover"><AppIcon name="search" :size="14"/>Find accounts</button>
+                <button class="text-button" @click="openSettings('accounts')"><AppIcon name="folder" :size="13"/>Add a config folder</button>
+              </div>
+              <p class="empty-note">Reads CLI sign-ins. Changes them only when you ask.</p>
+            </div>
             <div v-else ref="accountList" class="account-list">
               <template v-if="compact && visibleAccounts.length">
-                <div class="compact-columns" aria-hidden="true"><span>Session</span><span>Weekly</span><span>Resets</span></div>
-                <ul class="compact-list" @keydown="moveRowFocus">
-                  <li v-for="account in visibleAccounts" :key="account.id" class="compact-item" :class="{ expanded: expandedId === account.id }">
-                    <AccountRow :account="account" :settings="state.settings" :now="now" :pinned="isPinned(account)" :expanded="expandedId === account.id" :connection-error="connectionError" :controls="`account-${account.id}`" @toggle="toggleExpanded(account.id)"/>
-                    <div v-if="expandedId === account.id" :id="`account-${account.id}`" class="compact-detail"><AccountCard :account="account" :demo="demo" :settings="state.settings" :now="now" :pinned="isPinned(account)" :active="isActive(account)" :busy="busy" :connection-error="connectionError" @pin="togglePin(account)" @refresh="refresh"/></div>
-                  </li>
-                </ul>
+                <div class="section compact-table">
+                  <div class="compact-columns" aria-hidden="true"><span>Session</span><span>Weekly</span><span>Resets</span></div>
+                  <ul class="group compact-list" @keydown="moveRowFocus">
+                    <li v-for="account in visibleAccounts" :key="account.id" class="compact-item" :class="{ expanded: expandedId === account.id }">
+                      <AccountRow :account="account" :settings="state.settings" :now="now" :pinned="isPinned(account)" :expanded="expandedId === account.id" :connection-error="connectionError" :controls="`account-${account.id}`" @toggle="toggleExpanded(account.id)"/>
+                      <div v-if="expandedId === account.id" :id="`account-${account.id}`" class="compact-detail"><AccountCard :account="account" :demo="demo" :settings="state.settings" :now="now" :pinned="isPinned(account)" :active="isActive(account)" :busy="busy" :connection-error="connectionError" @pin="togglePin(account)" @refresh="refresh"/></div>
+                    </li>
+                  </ul>
+                </div>
               </template>
               <template v-else-if="!compact"><AccountCard v-for="account in visibleAccounts" :key="account.id" :account="account" :demo="demo" :settings="state.settings" :now="now" :pinned="isPinned(account)" :active="isActive(account)" :busy="busy" :connection-error="connectionError" @pin="togglePin(account)" @refresh="refresh"/></template>
               <div v-if="!visibleAccounts.length" class="filter-empty"><AppIcon :name="filter === 'claude' ? 'claude' : 'codex'" :size="25"/><p>No {{ filter === 'claude' ? 'Claude' : 'Codex' }} accounts yet.</p><button class="text-button" @click="openSettings('accounts')">Add an account<AppIcon name="plus" :size="13"/></button></div>
             </div>
           </main>
           <StartAtLoginPrompt v-if="showStartPrompt" :warning="installWarning" :busy="busy" @accept="answerStartPrompt(true)" @dismiss="answerStartPrompt(false)"/>
-          <footer class="app-footer"><span class="sync-status" :class="{ warning: staleCount || connectionError, pulsing: refreshing }" role="status"><span class="status-dot"/><button v-if="showsAttention" class="text-button attention-button" @click="showAttention">{{ status }}</button><template v-else>{{ status }}</template></span><button class="text-button footer-add" @click="openSettings('accounts')"><AppIcon name="plus" :size="13"/>Add account</button></footer>
+          <footer class="popover-footer app-footer">
+            <span class="status sync-status" :class="{ 'is-warning': statusTone === 'warning' }" role="status">
+              <span class="dot" :class="statusDot" aria-hidden="true"/>
+              <button v-if="showsAttention" class="text-button attention-button" @click="showAttention">{{ status }}</button>
+              <template v-else>{{ status }}</template>
+            </span>
+            <span class="spacer"/>
+            <button class="text-button" @click="openSettings('accounts')"><AppIcon name="plus" :size="13"/>Add account</button>
+          </footer>
         </template>
 
         <SettingsPanel v-else :update-state="updater.state.value" :update-busy="updater.busy.value" :demo="demo" @check-update="updater.check" @install-update="updater.install" :accounts="state.accounts" :recovered="state.recovered" :hidden-count="state.ignoredSources.length" :can-choose-folder="desktop || demo" :choose-folder="pickFolder" :settings="state.settings" :busy="busy" :initial-tab="settingsTab" :save="saveSettings" :add="addAccount" :remove="removeAccount" :rename="renameAccount" :active-ids="state.switching.activeAccountIds" :restore-offer="liveRestoreOffer(state.switching.restore, now)" :preview-make-active="previewMakeActive" :make-active="makeActive" :restore-backup="restoreSwitchBackup" :dismiss-restore="dismissSwitchRestore" :notification-failed-at="state.notificationFailedAt" :send-test-notification="sendTestNotification" :install-warning="installWarning" :preview-report="previewProblemReport" :open-report="openProblemReport" @back="page = 'overview'" @discover="discover" @show-hidden="restoreIgnored"/>
-        <div v-if="demo" class="preview-ribbon"><span class="preview-dot"/>Interface preview<span>Sample data</span></div>
+        <div v-if="demo" class="preview-ribbon">Interface preview<span aria-hidden="true">·</span><span>Sample data</span></div>
         <div ref="toastRegion" class="toast-region" @pointerenter="toastHovered = true; syncToastHold()" @pointerleave="toastHovered = false; syncToastHold()" @focusin="toastFocused = true; syncToastHold()" @focusout="onToastFocusOut">
-          <div v-for="live in toastRoles" :key="live" :role="live"><Transition name="toast"><div v-if="message && (message.kind === 'error') === (live === 'alert')" class="toast-message" :class="{ 'toast-error': message.kind === 'error' }"><AppIcon :name="message.kind === 'error' ? 'alert' : 'check'" :size="15"/><span>{{ message.text }}</span><button v-if="message.action" class="toast-action" :disabled="busy" @click="message.action.run()">{{ message.action.label }}</button><button class="icon-button" aria-label="Dismiss message" @click="message = null"><AppIcon name="close" :size="13"/></button></div></Transition></div>
+          <div v-for="live in toastRoles" :key="live" :role="live">
+            <Transition name="toast">
+              <div v-if="message && (message.kind === 'error') === (live === 'alert')" class="toast toast-message" :class="{ 'toast-error': message.kind === 'error' }">
+                <AppIcon :name="message.kind === 'error' ? 'alert' : 'check'" :size="14"/>
+                <span>{{ message.text }}</span>
+                <button v-if="message.action" class="toast-action" :disabled="busy" @click="message.action.run()">{{ message.action.label }}</button>
+                <button class="icon-button icon-button-small toast-dismiss" aria-label="Dismiss message" @click="message = null"><AppIcon name="close" :size="12"/></button>
+              </div>
+            </Transition>
+          </div>
         </div>
       </div>
     </div>
   </div>
   </TooltipProvider>
 </template>
-
-<style scoped>
-.settings-button { position: relative; }
-.attention-button { padding: 0; white-space: normal; text-align: left; font-size: inherit; color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb,currentColor 30%,transparent); text-underline-offset: 3px; }
-.attention-button:hover { color: inherit; text-decoration-color: currentColor; }
-.update-dot { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1.5px var(--surface); }
-</style>

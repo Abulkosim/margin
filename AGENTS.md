@@ -34,11 +34,14 @@ Owner: Abulkosim, frontend lead (Vue/Nuxt/TS). On a Mac. Prefers extremely conci
 
 ## Design bar (non-negotiable)
 
-This must look like a 2026 indie Mac app that a designer shipped, not a dev tool. Reference quality: Raycast, Linear, Arc, CleanShot, Ice. If a screenshot of the popover would not get upvotes on its own, it is not done.
+This must look like a 2026 indie Mac app that a designer shipped, not a dev tool. If a screenshot of the popover would not get upvotes on its own, it is not done.
 
-- Typography first. One good UI font (Inter / Geist / system), tight hierarchy, tabular numerals for percentages and countdowns.
-- Restraint. One accent color, generous spacing, no borders where shadow or spacing does the job. No default Tauri/Vite styles leaking through.
-- Motion with purpose. Bars ease to their value, countdowns tick, refresh is a subtle pulse not a spinner. 150–250ms, never bouncy.
+Margin and Wick share one design system. [docs/design.md](docs/design.md) is the specification; the files it lists are identical in both repositories and pinned by `tests/unit/design.test.ts`. Change the system in both repositories or not at all.
+
+- Neutral surfaces, colour only as a signal: green for active, amber for low, red for exhausted or failed.
+- Typography first. Inter, 13px base, tight hierarchy, tabular numerals for percentages and countdowns.
+- Groups of rows with hairline dividers; no nested cards. No default Tauri/Vite styles leaking through.
+- Motion with purpose. Bars ease to their value, countdowns tick, refresh is a subtle pulse not a spinner. 120–280ms, never bouncy.
 - Dark and light both first-class, follow OS, switchable.
 - macOS: vibrancy/translucent popover with arrow, rounded 12px, respects menu bar position, looks right on Retina and in a dark menu bar.
 - Windows: Mica/acrylic if available (Win11), else solid. Anchored to tray, 8px radius, no title bar, proper DPI scaling at 125/150/200%. Tray icon must be legible at 16px on both light and dark taskbars.

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, useId, watch } from 'vue'
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
 import type { Account } from '../lib/model'
-import { relativeAge } from '../lib/format'
+import { quotaTone, relativeAge } from '../lib/format'
 import type { HistoryState } from '../lib/accountHistory'
-import { historyReadings, historySegments, historyWindows, observedHourChange } from '../lib/history'
+import { historyReadings, historySegments, historyTicks, historyWindows, observedHourChange } from '../lib/history'
+import AppIcon from './AppIcon.vue'
 
 const props = defineProps<{ account: Account; state: HistoryState; now: number }>()
 defineEmits<{ retry: [] }>()
@@ -21,13 +22,62 @@ const change = computed(() => observedHourChange(readings.value, props.now))
 const timestamp = (time: number): string => new Date(time).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 const percentage = (value: number): string => String(Math.round(value * 10) / 10)
 const boundaryLabel = { gap: 'Readings resumed', reset: 'First reading in new period', reading: 'New reading' }
+const boundaryBadge = { gap: 'Readings resumed', reset: 'New period', reading: 'New reading' }
 const selectedDescription = computed(() => selected.value ? `${percentage(selected.value.remaining)}% remaining, ${timestamp(selected.value.timestamp)}${selected.value.boundary ? `, ${boundaryLabel[selected.value.boundary]}` : ''}` : '')
-const x = (time: number): number => 4 + (time - (first.value?.timestamp ?? time)) / Math.max(1, (last.value?.timestamp ?? time) - (first.value?.timestamp ?? time)) * 276
-const y = (remaining: number): number => 8 + (100 - remaining) * 0.96
-const path = (segment: typeof readings.value): string => segment.map((point, index) => `${index ? 'L' : 'M'}${x(point.timestamp).toFixed(2)},${y(point.remaining).toFixed(2)}`).join(' ')
 
+// The chart is drawn in CSS pixels, one pixel per percentage point, so hairlines stay hairlines at any width.
+const plotTop = 6.5
+const plotHeight = 100
+const chartHeight = plotTop * 2 + plotHeight
+const inset = 5
+const chartWidth = ref(320)
+const canvas = ref<HTMLElement | null>(null)
+const gradient = useId()
+const span = computed(() => Math.max(1, (last.value?.timestamp ?? 0) - (first.value?.timestamp ?? 0)))
+const x = (time: number): number => inset + (time - (first.value?.timestamp ?? time)) / span.value * (chartWidth.value - inset * 2)
+const y = (remaining: number): number => plotTop + 100 - remaining
+const crisp = (value: number): number => Math.floor(value) + 0.5
+const rule = (time: number): string => `M${crisp(x(time))} ${plotTop}V${plotTop + plotHeight}`
+const path = (segment: typeof readings.value): string => segment.map((point, index) => `${index ? 'L' : 'M'}${x(point.timestamp).toFixed(2)},${y(point.remaining).toFixed(2)}`).join(' ')
+const tone = (remaining: number) => quotaTone(100 - remaining)
+const lowStop = (y(20) - 0.75) / chartHeight
+const emptyStop = (y(0) - 0.5) / chartHeight
+
+const grid = computed(() => [100, 50, 0].map(value => `M${inset} ${y(value)}H${chartWidth.value - inset}`).join(' '))
 const segmentPaths = computed(() => segments.value.map(segment => ({ path: path(segment), isolated: segment.length === 1 ? segment[0] : undefined })))
-const markers = computed(() => readings.value.filter(point => point.boundary === 'reset' || point.boundary === 'reading').map(point => ({ at: point.at, path: `M${x(point.timestamp)} 8V104` })))
+const markers = computed(() => readings.value.filter(point => point.boundary === 'reset' || point.boundary === 'reading').map(point => ({ at: point.at, path: rule(point.timestamp) })))
+const gaps = computed(() => readings.value.flatMap((point, index) => {
+  const previous = readings.value[index - 1]
+  if (point.boundary !== 'gap' || !previous) return []
+  return [{ at: point.at, x: x(previous.timestamp), width: Math.max(0, x(point.timestamp) - x(previous.timestamp)) }]
+}))
+const ticks = computed(() => first.value && last.value ? historyTicks(first.value.timestamp, last.value.timestamp, Math.max(1, Math.floor(chartWidth.value / 84))) : [])
+const tickLabel = (time: number): string => {
+  const date = new Date(time)
+  return date.getHours() || date.getMinutes() ? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+}
+const axis = computed(() => ticks.value.map(time => ({ time, left: x(time), label: tickLabel(time) })).filter(tick => tick.left >= 24 && tick.left <= chartWidth.value - 24))
+const legend = computed(() => ({
+  low: readings.value.some(point => point.remaining > 0 && tone(point.remaining)['quota-low']),
+  empty: readings.value.some(point => tone(point.remaining)['quota-empty']),
+  marker: markers.value.length > 0,
+  gap: gaps.value.length > 0,
+}))
+
+let observer: ResizeObserver | undefined
+function measure(): void {
+  const width = canvas.value?.clientWidth
+  if (width) chartWidth.value = width
+}
+watch(canvas, element => {
+  observer?.disconnect()
+  if (!element) return
+  measure()
+  if (typeof ResizeObserver !== 'function') return
+  observer ??= new ResizeObserver(measure)
+  observer.observe(element)
+}, { flush: 'post' })
+onUnmounted(() => observer?.disconnect())
 
 watch(windows, value => {
   if (!value.some(window => window.id === selectedWindow.value)) selectedWindow.value = value[0]?.id ?? ''
@@ -46,7 +96,7 @@ function inspect(event: KeyboardEvent): void {
 function pointAt(event: PointerEvent): void {
   if (!(event.currentTarget instanceof SVGSVGElement) || !first.value || !last.value) return
   const bounds = event.currentTarget.getBoundingClientRect()
-  const position = ((event.clientX - bounds.left) / bounds.width * 288 - 4) / 276
+  const position = ((event.clientX - bounds.left) / bounds.width * chartWidth.value - inset) / (chartWidth.value - inset * 2)
   const time = first.value.timestamp + position * (last.value.timestamp - first.value.timestamp)
   let distance = Infinity
   readings.value.forEach((point, index) => {
@@ -57,76 +107,64 @@ function pointAt(event: PointerEvent): void {
 
 <template>
   <section class="usage-history" aria-label="Usage history">
-    <div class="history-heading"><h3>{{ account.label }} history</h3><span>On this device · 7 days</span></div>
-    <p v-if="state.kind === 'loading'" class="history-note" role="status">Loading history…</p>
-    <div v-else-if="state.kind === 'error'" class="history-note" role="status"><p>{{ state.message }}</p><button class="text-button" @click="$emit('retry')">Try again</button></div>
+    <p v-if="state.kind === 'loading'" class="history-state" role="status"><span class="dot dot-pulse" aria-hidden="true"/>Loading history…</p>
+    <div v-else-if="state.kind === 'error'" class="history-state history-problem" role="status"><AppIcon name="alert" :size="13"/><p>{{ state.message }}</p><button class="button button-small" @click="$emit('retry')">Try again</button></div>
     <template v-else>
-      <p v-if="state.history.error" class="history-note" role="status">{{ state.history.error }}</p>
+      <p v-if="state.history.error" class="history-state history-problem" role="status"><AppIcon name="alert" :size="13"/><span>{{ state.history.error }}</span></p>
       <TabsRoot v-model="selectedWindow" class="history-tabs">
-        <TabsList class="history-window-list" aria-label="History window"><TabsTrigger v-for="window in windows" :key="window.id" :value="window.id" class="history-window">{{ window.label }}</TabsTrigger></TabsList>
-        <TabsContent :value="selectedWindow">
-      <div v-if="readings.length < 2" class="history-empty" role="status">
-        <p>{{ readings.length ? 'First reading recorded.' : 'No history yet.' }}</p>
-        <span>Keep Margin running to record usage over time.</span>
-      </div>
-      <template v-else>
-        <div class="history-reading">
-          <strong>{{ selected ? percentage(selected.remaining) : '–' }}<span>% remaining</span></strong>
-          <span>{{ selected ? timestamp(selected.timestamp) : '' }}</span>
-          <span class="history-boundary">{{ selected?.boundary ? boundaryLabel[selected.boundary] : last ? `Latest reading ${relativeAge(last.at, now)}` : '' }}</span>
-        </div>
-        <div class="history-plot">
-          <div class="history-scale" aria-hidden="true"><span>100</span><span>50</span><span>0</span></div>
-          <svg class="history-chart" viewBox="0 0 288 112" role="slider" tabindex="0" aria-label="Recorded usage; use arrow keys to inspect readings" :aria-valuemin="1" :aria-valuemax="readings.length" :aria-valuenow="selectedIndex + 1" :aria-valuetext="selectedDescription" @keydown="inspect" @pointermove="pointAt" @pointerdown="pointAt">
-            <g aria-hidden="true">
-              <path d="M4 8H280 M4 56H280 M4 104H280" class="history-grid" />
-              <template v-for="(segment, index) in segmentPaths" :key="index">
-                <path :d="segment.path" class="history-line" />
-                <circle v-if="segment.isolated" :cx="x(segment.isolated.timestamp)" :cy="y(segment.isolated.remaining)" r="2" class="history-dot" />
-              </template>
-              <template v-for="point in markers" :key="point.at"><path :d="point.path" class="history-marker" /></template>
-              <template v-if="selected"><path :d="`M${x(selected.timestamp)} 8V104`" class="history-cursor" /><circle :cx="x(selected.timestamp)" :cy="y(selected.remaining)" r="3.5" class="history-dot" /></template>
-            </g>
-          </svg>
-        </div>
-        <div class="history-dates"><span>{{ first ? timestamp(first.timestamp) : '' }}</span><span>{{ last ? timestamp(last.timestamp) : '' }}</span></div>
-        <p v-if="change !== null" class="history-change">{{ percentage(change) }} percentage points used · ~1h</p>
-        <p class="history-note">Gaps: no readings. Dotted lines: new period or changed reading.</p>
-      </template>
+        <TabsList class="tabs history-windows" aria-label="History window"><TabsTrigger v-for="window in windows" :key="window.id" :value="window.id">{{ window.label }}</TabsTrigger></TabsList>
+        <TabsContent :value="selectedWindow" class="history-panel">
+          <div v-if="readings.length < 2" class="history-empty" role="status">
+            <span class="row-icon" aria-hidden="true"><AppIcon name="history" :size="14"/></span>
+            <div class="row-copy"><p class="row-title">{{ readings.length ? 'First reading recorded.' : 'No history yet.' }}</p><p class="row-hint">Keep Margin running to record usage over time.</p></div>
+          </div>
+          <template v-else>
+            <div class="history-reading">
+              <strong :class="selected ? tone(selected.remaining) : undefined">{{ selected ? percentage(selected.remaining) : '–' }}<span>% remaining</span></strong>
+              <span class="history-when"><span v-if="selected?.boundary" class="badge">{{ boundaryBadge[selected.boundary] }}</span>{{ selected ? timestamp(selected.timestamp) : '' }}</span>
+            </div>
+            <div class="history-plot">
+              <div class="history-scale" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+              <div ref="canvas" class="history-canvas">
+                <svg class="history-chart" :viewBox="`0 0 ${chartWidth} ${chartHeight}`" preserveAspectRatio="none" role="slider" tabindex="0" aria-label="Recorded usage; use arrow keys to inspect readings" :aria-valuemin="1" :aria-valuemax="readings.length" :aria-valuenow="selectedIndex + 1" :aria-valuetext="selectedDescription" @keydown="inspect" @pointermove="pointAt" @pointerdown="pointAt">
+                  <defs>
+                    <linearGradient :id="gradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" :y2="chartHeight">
+                      <stop offset="0" class="history-stop"/><stop :offset="lowStop" class="history-stop"/>
+                      <stop :offset="lowStop" class="history-stop-low"/><stop :offset="emptyStop" class="history-stop-low"/>
+                      <stop :offset="emptyStop" class="history-stop-empty"/><stop offset="1" class="history-stop-empty"/>
+                    </linearGradient>
+                  </defs>
+                  <g aria-hidden="true">
+                    <rect v-for="gap in gaps" :key="gap.at" :x="gap.x" :y="plotTop" :width="gap.width" :height="plotHeight" class="history-gap"/>
+                    <path v-for="time in ticks" :key="time" :d="rule(time)" class="history-tick"/>
+                    <path :d="grid" class="history-grid"/>
+                    <path v-for="point in markers" :key="point.at" :d="point.path" class="history-marker"/>
+                    <path v-if="selected" :d="rule(selected.timestamp)" class="history-cursor"/>
+                    <template v-for="(segment, index) in segmentPaths" :key="index">
+                      <path :d="segment.path" class="history-line" :stroke="`url(#${gradient})`"/>
+                      <circle v-if="segment.isolated" :cx="x(segment.isolated.timestamp)" :cy="y(segment.isolated.remaining)" r="1.5" class="history-point" :class="tone(segment.isolated.remaining)"/>
+                    </template>
+                    <circle v-if="selected" :cx="x(selected.timestamp)" :cy="y(selected.remaining)" r="3.5" class="history-dot" :class="tone(selected.remaining)"/>
+                  </g>
+                </svg>
+              </div>
+              <div v-if="axis.length > 1" class="history-axis" aria-hidden="true"><span v-for="tick in axis" :key="tick.time" :style="{ left: `${tick.left}px` }">{{ tick.label }}</span></div>
+              <div v-else class="history-axis history-axis-ends" aria-hidden="true"><span>{{ first ? timestamp(first.timestamp) : '' }}</span><span>{{ last ? timestamp(last.timestamp) : '' }}</span></div>
+            </div>
+            <ul class="history-legend">
+              <li><span class="history-key history-key-line" aria-hidden="true"/>Remaining</li>
+              <li v-if="legend.low"><span class="history-key history-key-line history-key-low" aria-hidden="true"/>20% or less</li>
+              <li v-if="legend.empty"><span class="history-key history-key-line history-key-empty" aria-hidden="true"/>Limit reached</li>
+              <li v-if="legend.marker"><span class="history-key history-key-marker" aria-hidden="true"/>New period</li>
+              <li v-if="legend.gap"><span class="history-key history-key-gap" aria-hidden="true"/>No readings</li>
+            </ul>
+            <div class="history-notes">
+              <p v-if="change !== null" class="history-change">{{ percentage(change) }} percentage points used in the last hour</p>
+              <p class="history-meta">{{ last ? `Latest reading ${relativeAge(last.at, now)} · ` : '' }}This device, last 7 days</p>
+            </div>
+          </template>
         </TabsContent>
       </TabsRoot>
     </template>
   </section>
 </template>
-
-<style scoped>
-.usage-history { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--track); }
-.history-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; }
-.history-heading h3 { max-width: 100%; overflow-wrap: anywhere; font-size: 14px; font-weight: 600; margin: 0; }
-.history-heading > span, .history-note, .history-empty span { font-size: 13px; color: var(--secondary); line-height: 1.5; }
-.history-window-list { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
-.history-window { max-width: 100%; overflow-wrap: anywhere; border-radius: 5px; padding: 6px 9px; color: var(--secondary); font-size: 13px; }
-.history-window:hover { background: var(--hover); }
-.history-window[data-state=active] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
-.history-reading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; font-variant-numeric: tabular-nums; }
-.history-reading strong { font-size: 21px; font-weight: 600; letter-spacing: -.5px; }
-.history-reading strong span { font-size: 13px; font-weight: 400; letter-spacing: 0; margin-left: 4px; color: var(--secondary); }
-.history-reading > span { color: var(--secondary); font-size: 13px; }
-.history-reading .history-boundary { width: 100%; height: 18px; font-size: 13px; }
-.history-plot { display: flex; gap: 6px; margin: 4px 0 6px; }
-.history-scale { display: flex; flex-direction: column; justify-content: space-between; color: var(--secondary); font-size: 13px; width: 26px; flex-shrink: 0; padding: 1px 0; font-variant-numeric: tabular-nums; }
-.history-chart { width: calc(100% - 32px); height: auto; overflow: visible; cursor: crosshair; touch-action: pan-y; }
-.history-chart:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-xs); }
-.history-grid { stroke: var(--track); fill: none; stroke-width: 1; }
-.history-line { stroke: var(--accent-ink); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.history-marker { stroke: var(--secondary); stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
-.history-cursor { stroke: var(--secondary); stroke-width: 1; opacity: .4; }
-.history-dot { fill: var(--accent-ink); stroke: var(--card); stroke-width: 1.5; }
-.history-dates { display: flex; justify-content: space-between; gap: 12px; color: var(--secondary); font-size: 13px; line-height: 1.4; margin-left: 32px; }
-.history-dates span:last-child { text-align: right; }
-.history-change { font-size: 13px; line-height: 1.5; margin: 8px 0 0; }
-.history-note { margin: 6px 0 0; }
-.history-note p { margin: 0 0 8px; }
-.history-empty { padding: 10px 0; }
-.history-empty p { font-size: 14px; margin: 0 0 4px; }
-</style>

@@ -2,6 +2,25 @@
 
 Status must describe checks actually run, not the presence of test code. Record the date, command, platform, and outcome when changing this file. One `## vX.Y.Z (YYYY-MM-DD)` section per release, newest first, dated as in [CHANGELOG.md](../CHANGELOG.md). Real-machine checks are in [native-checks.md](native-checks.md).
 
+## v0.13.0 (2027-01-01)
+
+Prepared 2027-01-01 on Linux (Ubuntu 24.04, Node 22.24, pnpm 11.25); the project asks for Node 24 or later, and CI runs that. The release is not tagged. **Nothing here has run on a real Mac or Windows machine**, and the rebuilt interface has not been opened in the native window on either.
+
+`pnpm typecheck` and `pnpm build` passed. `pnpm test` passed (133 frontend tests). `pnpm test:scripts` passed (41 tests, including `scripts/check-docs.mjs`). `node scripts/check-release.mjs v0.13.0` and `node scripts/check-docs.mjs` passed.
+
+`MARGIN_E2E_PORT=1441 pnpm exec playwright test --project=chromium --trace off --workers=2` passed (364, Chromium only, 0 failures). WebKit is not installed on this machine, so the WebKit half of the browser tests did not run.
+
+`node scripts/screenshots.mjs` wrote the thirteen public images (twelve in `docs/images`, plus `site/og.png`). Each was opened and checked. A second run after the version change produced identical files. See [screenshots.md](screenshots.md).
+
+Not run here: `cargo fmt`, Clippy and the Rust tests. No Rust source changed in this release; the only change under `src-tauri` is the version in `Cargo.toml`, `Cargo.lock` and `tauri.conf.json`. The lockfile was edited by hand because the crates are not available offline, so `cargo metadata --locked` has not confirmed it. `pnpm audit`, `cargo audit` and `cargo deny` were not run.
+
+Pending:
+
+- CI on `main`: frontend with Chromium and WebKit, macOS (formatting, Clippy, Rust tests, universal build) and Windows x64.
+- The tag build and the draft release checks: file list, `SHA256SUMS.txt` against every file, `gh attestation verify` for provenance and the SBOM, `hdiutil verify` on the DMG, and `latest.json` naming 0.13.0.
+- The signed updater install test against the exact draft archive, including the tampered-bytes and wrong-signed-version rejections. The tag build now runs it on the macOS runner.
+- macOS and Windows checks in [native-checks.md](native-checks.md), owner, tracked in [#45](https://github.com/Abulkosim/margin/issues/45). Every screen changed in this release, so the whole list applies, not only the update check.
+
 ## v0.12.1 (2026-12-28)
 
 Checked 2026-12-28 on macOS 26.7.3. `pnpm verify` passed (build, 128 frontend tests, Rust formatting, strict Clippy, 479 Rust library tests and 7 CLI tests). The preview writer and signed updater install test were ignored. `MARGIN_TEST_NATIVE_GEOMETRY=1 cargo test --manifest-path src-tauri/Cargo.toml --test native_geometry --locked` verified a hidden 420 × 660 point window at 2×.
