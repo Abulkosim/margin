@@ -1,6 +1,6 @@
 [package]
 name = "margin"
-version = "0.12.1"
+version = "0.13.0"
 description = "Claude and Codex usage at a glance"
 authors = ["abulkosim <abulkasimkattaev@gmail.com>"]
 edition = "2021"

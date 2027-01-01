@@ -136,6 +136,12 @@ jobs:
             exit 1
           fi
           pnpm tauri build --target "$BUILD_TARGET" --bundles "$BUILD_BUNDLES" --config '{"build":{"beforeBuildCommand":null}}' --ci -- --locked
+      - name: Verify the signed macOS archive installs through the updater
+        if: runner.os == 'macOS' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.repository == 'Abulkosim/margin'
+        env:
+          MARGIN_UPDATE_ARTIFACT_DIR: ${{ github.workspace }}/src-tauri/target/${{ matrix.target }}/release/bundle/macos
+          MARGIN_REQUIRE_UNIVERSAL: "1"
+        run: cargo test --manifest-path src-tauri/Cargo.toml --test updater_install --locked -- --ignored --nocapture
       - name: Collect installers
         env:
           BUILD_TARGET: ${{ matrix.target }}

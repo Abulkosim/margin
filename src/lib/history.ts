@@ -66,6 +66,31 @@ export function observedHourChange(readings: HistoryReading[], now: number): num
   return Math.round((latest.usedPercent - start.usedPercent) * 10) / 10
 }
 
+const tickSteps = [1, 5, 15, 30, 60, 120, 180, 360, 720, 1440, 2880, 10_080].map(minutes => minutes * 60_000)
+
+/** Time-axis marks on local clock boundaries: the finest step that gives at most `limit` marks between `start` and `end`. */
+export function historyTicks(start: number, end: number, limit: number): number[] {
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start || limit < 1) return []
+  const day = 86_400_000
+  for (const step of tickSteps) {
+    if ((end - start) / step > limit + 1) continue
+    const ticks: number[] = []
+    const date = new Date(start)
+    date.setHours(0, 0, 0, 0)
+    for (let index = 0; date.getTime() <= end; index++) {
+      const midnight = date.getTime()
+      date.setDate(date.getDate() + 1)
+      if (step >= day) {
+        if (index % (step / day) === 0 && midnight >= start) ticks.push(midnight)
+      } else {
+        for (let time = midnight; time < date.getTime() && time <= end; time += step) if (time >= start) ticks.push(time)
+      }
+    }
+    if (ticks.length <= limit) return ticks
+  }
+  return []
+}
+
 export function createDemoHistory(account: Account): AccountHistory {
   const points: HistoryPoint[] = []
   const snapshot = account.snapshot

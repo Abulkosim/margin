@@ -80,7 +80,7 @@ watch(open, (isOpen, _wasOpen, onCleanup) => {
   <SelectRoot v-model:open="open" :model-value="modelValue" :disabled="disabled" @update:model-value="updateValue">
     <SelectTrigger :ref="setTrigger" :id="id" :aria-label="label" v-bind="$attrs" class="app-select-trigger">
       <span class="app-select-value"><SelectValue :placeholder="placeholder" /></span>
-      <SelectIcon class="app-select-icon"><AppIcon name="chevron" :size="14" /></SelectIcon>
+      <SelectIcon class="app-select-icon"><AppIcon name="updown" :size="13" /></SelectIcon>
     </SelectTrigger>
     <SelectPortal to="body">
       <SelectContent
