@@ -104,10 +104,10 @@ test('limit resets are listed read-only before history', async ({ page }) => {
   const studio = page.getByRole('article', { name: 'Studio, Claude' })
   const line = studio.locator('.reset-grants')
   await expect(line).toHaveText('1 reset available · expires in 3d')
-  const chips = await studio.locator('.quota-list').boundingBox()
+  const limits = await studio.locator('.quota-window').last().locator('.meter').boundingBox()
   const position = await line.boundingBox()
   const history = await studio.getByRole('button', { name: 'History' }).boundingBox()
-  expect(chips && position && history && position.y >= chips.y + chips.height && history.y >= position.y + position.height).toBe(true)
+  expect(limits && position && history && position.y >= limits.y && history.y >= position.y + position.height).toBe(true)
   await expect(page.locator('.reset-grants')).toHaveCount(1)
   for (const card of await page.getByRole('article').all()) {
     await expect(card.getByRole('button', { name: /reset/i })).toHaveCount(0)
