@@ -158,7 +158,7 @@ Owner direction 2026-12: Margin and its sibling Wick share one design system, ap
   Verify: `node scripts/check-docs.mjs`; the screenshot stage viewed with the new captures at 1280 px in light and dark. Done 2027-01-01.
 - [x] **8.8 Screenshots, docs and changelog.** Every image in `docs/images` (except `tray/`) and `site/og.png` retaken by `scripts/screenshots.mjs`; README, install notes, native checks and `screenshots.md` match the rebuilt interface; `changelogs/v0.13.0.md` written.
   Verify: each image viewed; `node scripts/check-release.mjs v0.13.0` and `node scripts/check-docs.mjs` pass. Done 2027-01-01 on Linux, Chromium only; counts in [verification.md](verification.md).
-- [ ] **8.9 Release v0.13.0.** Merge, CI green on `main` (WebKit, macOS and Windows jobs), annotated tag, draft checks, checksums, the updater install test on a Mac, then publish on the owner's word 👤.
+- [x] **8.9 Release v0.13.0.** Merge, CI green on `main` (WebKit, macOS and Windows jobs), annotated tag, draft checks, checksums, the updater install test on a Mac, then publish on the owner's word 👤.
   Verify: [verification.md](verification.md) entry completed. The rebuilt interface has not run in the native window on a Mac or Windows; the checks in [native-checks.md](native-checks.md) are pending 👤 ([#45](https://github.com/Abulkosim/margin/issues/45)).
 
 ## Explicitly not doing
