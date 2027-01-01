@@ -128,6 +128,29 @@ test('rows expand to the full card one at a time with mouse and keyboard', async
   await expect(page.locator('.account-card')).toHaveCount(0)
 })
 
+test('arrow right opens the focused row and arrow left closes it', async ({ page }) => {
+  await page.goto('/?demo=1&layout=compact')
+  const rows = page.locator('.compact-row')
+  const first = rows.first()
+  await first.focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(first).toHaveAttribute('aria-expanded', 'false')
+  await page.keyboard.press('ArrowRight')
+  await expect(first).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('.account-card')).toHaveCount(1)
+  await page.keyboard.press('ArrowRight')
+  await expect(first).toHaveAttribute('aria-expanded', 'true')
+  await expect(first).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(rows.nth(1)).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowLeft')
+  await expect(first).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('.account-card')).toHaveCount(0)
+  await page.keyboard.press('Shift+ArrowRight')
+  await expect(first).toHaveAttribute('aria-expanded', 'false')
+})
+
 test.describe('popover height', () => {
   test.use({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' })
 

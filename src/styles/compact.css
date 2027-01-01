@@ -40,6 +40,9 @@
 .compact-row:hover {
   background: var(--hover);
 }
+.compact-row:active {
+  background: var(--pressed);
+}
 .compact-row:focus-visible {
   outline-offset: -2px;
 }

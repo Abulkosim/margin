@@ -6,7 +6,7 @@ import { useAccountStatus } from '../lib/accountStatus'
 import AppIcon from './AppIcon.vue'
 
 const props = defineProps<{ account: Account; settings: Settings; now: number; pinned: boolean; expanded: boolean; connectionError: string | null; controls: string }>()
-defineEmits<{ toggle: [] }>()
+const emit = defineEmits<{ toggle: [] }>()
 
 const { stale, retrying, refreshing, idle, plan } = useAccountStatus(props)
 const unread = (window: UsageWindow | null): boolean => Boolean(window && props.account.snapshot && unreadSinceReset(window, props.account.snapshot.fetchedAt, props.now))
@@ -56,10 +56,17 @@ const label = computed(() => {
   if (props.pinned) parts.push('pinned to tray')
   return parts.join(', ')
 })
+
+function onKeydown(event: KeyboardEvent): void {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  if (event.key !== (props.expanded ? 'ArrowLeft' : 'ArrowRight')) return
+  event.preventDefault()
+  emit('toggle')
+}
 </script>
 
 <template>
-  <button class="compact-row" :class="{ 'account-stale': stale, 'account-refreshing': refreshing, 'no-values': !hasValues, expanded }" :aria-expanded="expanded" :aria-controls="controls" :aria-label="label" @click="$emit('toggle')">
+  <button class="compact-row" :class="{ 'account-stale': stale, 'account-refreshing': refreshing, 'no-values': !hasValues, expanded }" :aria-expanded="expanded" :aria-controls="controls" :aria-label="label" @click="emit('toggle')" @keydown="onKeydown">
     <span class="row-icon compact-mark"><AppIcon :name="account.provider" :size="14"/></span>
     <span class="compact-identity">
       <span class="compact-name"><span class="compact-label">{{ account.label }}</span><AppIcon v-if="pinned" name="pin" :size="11" class="compact-pin"/></span>
