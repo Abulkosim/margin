@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('browser entry never pretends to read real accounts', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Track your usage.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Margin is a desktop app' })).toBeVisible()
   await expect(page.getByRole('article')).toHaveCount(0)
   await page.getByRole('link', { name: /Preview with sample data/ }).click()
   await expect(page.getByText('Sample data', { exact: true })).toBeVisible()
