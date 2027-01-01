@@ -118,7 +118,7 @@ function trayNumber(remaining) {
   const size = Math.min(12.5, 21 / (label.length * 0.647))
   const fill = remaining > 0 ? Math.max(2.2, remaining * 21) : 0
   return `<svg width="21" height="22" viewBox="0 0 21 22" fill="currentColor">
-    <text x="10.5" y="13.2" text-anchor="middle" font-size="${size}" font-weight="600" style="font-variant-numeric:tabular-nums;letter-spacing:0">${label.replace('<', '&lt;')}</text>
+    <text x="10.5" y="13.2" text-anchor="middle" font-size="${size}" font-weight="600" style="font-variant-numeric:tabular-nums;letter-spacing:0">${label.replaceAll('<', '&lt;')}</text>
     <rect y="16" width="21" height="2.2" rx="1.1" opacity=".35"/>
     <rect y="16" width="${fill}" height="2.2" rx="1.1"/>
   </svg>`

@@ -248,6 +248,7 @@ for (const theme of ['light', 'dark']) {
 test('a hundred long account names stay scrollable and keyboard reachable', async ({ page }, info) => {
   const state = createDemoState(null)
   const lastLabel = 'Zeta workspace with a very long account label'
+  state.settings = { ...state.settings, trayMode: 'lowest' }
   state.accounts = Array.from({ length: 100 }, (_, index) => accountSchema.parse({
     id: `control-account-${index}`,
     provider: index % 2 === 0 ? 'claude' : 'codex',
@@ -267,7 +268,9 @@ test('a hundred long account names stay scrollable and keyboard reachable', asyn
   await trigger.focus()
   await page.keyboard.press('Space')
   const menu = page.getByRole('listbox')
-  await expect(menu.getByRole('option')).toHaveCount(101)
+  await expect(menu).toBeVisible()
+  const everyAccount = await menu.getByRole('option', { name: 'Every account', exact: true }).count()
+  await expect(menu.getByRole('option')).toHaveCount(101 + everyAccount)
   await expectWithinViewport(page, menu)
   await expect(page.getByRole('option', { name: 'Lowest remaining', exact: true })).toBeFocused()
   await page.keyboard.press('End')
@@ -288,6 +291,7 @@ test('a hundred long account names stay scrollable and keyboard reachable', asyn
 
 test('a resting pointer does not take the keyboard choice when the menu scrolls under it', async ({ page }) => {
   const state = createDemoState(null)
+  state.settings = { ...state.settings, trayMode: 'lowest' }
   state.accounts = Array.from({ length: 40 }, (_, index) => accountSchema.parse({
     id: `rest-account-${index}`,
     provider: 'claude',
@@ -307,7 +311,9 @@ test('a resting pointer does not take the keyboard choice when the menu scrolls 
   await trigger.focus()
   await page.keyboard.press('Space')
   const menu = page.getByRole('listbox')
-  await expect(menu.getByRole('option')).toHaveCount(41)
+  await expect(menu).toBeVisible()
+  const everyAccount = await menu.getByRole('option', { name: 'Every account', exact: true }).count()
+  await expect(menu.getByRole('option')).toHaveCount(41 + everyAccount)
   const box = await menu.boundingBox()
   if (!box) throw new Error('menu has no box')
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
