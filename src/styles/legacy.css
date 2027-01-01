@@ -1,82 +1,8 @@
-:root {
-  font-family: "Inter Variable",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: auto;
-  -moz-osx-font-smoothing: auto;
-  font-optical-sizing: auto;
-}
-* {
-  box-sizing: border-box;
-}
 html,body,#app {
   margin: 0;
   min-width: 280px;
   min-height: 100%;
   width: 100%;
-}
-body {
-  background: transparent;
-  color: var(--ink);
-  font-size: 14px;
-}
-button,input,select {
-  font: inherit;
-  color: inherit;
-}
-button,a,input,select {
-  -webkit-tap-highlight-color: transparent;
-}
-button {
-  border: 0;
-  border-radius: var(--radius-xs);
-  background: none;
-  cursor: pointer;
-}
-button:disabled {
-  cursor: default;
-  opacity: .45;
-}
-button,a,input,select {
-  outline: none;
-}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-button {
-  touch-action: manipulation;
-}
-svg {
-  flex-shrink: 0;
-  vertical-align: middle;
-}
-a {
-  color: inherit;
-  text-decoration: none;
-}
-h1,h2,h3,p {
-  margin: 0;
-}
-button,input,select {
-  transition: background-color .18s,color .18s,opacity .18s,box-shadow .18s;
-}
-button:disabled:hover {
-  background: inherit;
-}
-::selection {
-  background: var(--accent-soft);
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0,0,0,0);
-  white-space: nowrap;
-  border: 0;
 }
 .middot {
   margin: 0 6px;
@@ -179,20 +105,6 @@ button:disabled:hover {
   margin-left: auto;
   gap: 5px;
   align-items: center;
-}
-.icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 7px;
-  color: var(--secondary);
-  flex-shrink: 0;
-}
-.icon-button:hover {
-  background: var(--hover);
-  color: var(--ink);
 }
 .account-filters {
   display: flex;
@@ -669,18 +581,6 @@ button:disabled:hover {
 .sync-status.warning .status-dot {
   background: var(--warning);
 }
-.text-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--secondary);
-  padding: 4px 0;
-  white-space: nowrap;
-}
-.text-button:hover {
-  color: var(--ink);
-}
 .footer-add {
   font-size: 13px;
   gap: 4px;
@@ -887,40 +787,6 @@ button:disabled:hover {
   color: var(--tertiary);
   margin-top: 27px;
   line-height: 1.5;
-}
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: 7px;
-  padding: 10px 14px;
-  background: var(--hover);
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  line-height: 1.4;
-}
-.button:hover {
-  background: var(--track);
-}
-.button-primary {
-  background: var(--button);
-  color: var(--button-ink);
-}
-.button-primary:hover {
-  background: color-mix(in srgb,var(--button),var(--ink) 8%);
-}
-.button-small {
-  padding: 7px 10px;
-  font-size: 13px;
-}
-.button-danger {
-  background: var(--danger);
-  color: var(--surface);
-}
-.button-danger:hover {
-  background: color-mix(in srgb,var(--danger),#000 8%);
 }
 .filter-empty {
   text-align: center;
