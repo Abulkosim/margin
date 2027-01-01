@@ -86,7 +86,7 @@ test('stale, signed-out, and pinned accounts keep their markers in compact rows'
   await expect(stale.locator('.compact-status')).toHaveText('Last known')
   await expect(stale.locator('.compact-value')).toHaveText(['36%', '9%'])
   await expect(stale.locator('.compact-value').first()).toHaveCSS('opacity', '1')
-  await expect(stale.locator('.compact-value').last()).toHaveCSS('font-weight', '500')
+  await expect(stale.locator('.compact-value').last()).toHaveCSS('font-weight', '510')
   const signedOut = row(page, 'Client work for Northwind Studio')
   await expect(signedOut.locator('.compact-status')).toHaveText('Signed out')
   await expect(signedOut.locator('.compact-value')).toHaveCount(0)

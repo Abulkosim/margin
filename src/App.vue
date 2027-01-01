@@ -311,13 +311,15 @@ onUnmounted(() => {
             <div v-else-if="!state.accounts.length" class="empty-state"><div class="empty-illustration" aria-hidden="true"><div class="empty-orbit orbit-one"/><div class="empty-orbit orbit-two"/><span class="empty-provider empty-claude"><AppIcon name="claude" :size="24"/></span><span class="empty-provider empty-codex"><AppIcon name="codex" :size="23"/></span><span class="empty-center"><AppIcon name="margin" :size="27"/></span></div><h2>Add your accounts</h2><p>Connect Claude or Codex accounts already signed in on this device.</p><button class="button button-primary" :disabled="busy" @click="discover"><AppIcon name="refresh" :size="14"/>Find accounts</button><button class="text-button" @click="openSettings('accounts')">Add a config folder<AppIcon name="plus" :size="13"/></button><span class="empty-privacy">Reads CLI sign-ins. Changes them only when you ask.</span></div>
             <div v-else ref="accountList" class="account-list">
               <template v-if="compact && visibleAccounts.length">
-                <div class="compact-columns" aria-hidden="true"><span>Session</span><span>Weekly</span><span>Resets</span></div>
-                <ul class="compact-list" @keydown="moveRowFocus">
-                  <li v-for="account in visibleAccounts" :key="account.id" class="compact-item" :class="{ expanded: expandedId === account.id }">
-                    <AccountRow :account="account" :settings="state.settings" :now="now" :pinned="isPinned(account)" :expanded="expandedId === account.id" :connection-error="connectionError" :controls="`account-${account.id}`" @toggle="toggleExpanded(account.id)"/>
-                    <div v-if="expandedId === account.id" :id="`account-${account.id}`" class="compact-detail"><AccountCard :account="account" :demo="demo" :settings="state.settings" :now="now" :pinned="isPinned(account)" :active="isActive(account)" :busy="busy" :connection-error="connectionError" @pin="togglePin(account)" @refresh="refresh"/></div>
-                  </li>
-                </ul>
+                <div class="section compact-table">
+                  <div class="compact-columns" aria-hidden="true"><span>Session</span><span>Weekly</span><span>Resets</span></div>
+                  <ul class="group compact-list" @keydown="moveRowFocus">
+                    <li v-for="account in visibleAccounts" :key="account.id" class="compact-item" :class="{ expanded: expandedId === account.id }">
+                      <AccountRow :account="account" :settings="state.settings" :now="now" :pinned="isPinned(account)" :expanded="expandedId === account.id" :connection-error="connectionError" :controls="`account-${account.id}`" @toggle="toggleExpanded(account.id)"/>
+                      <div v-if="expandedId === account.id" :id="`account-${account.id}`" class="compact-detail"><AccountCard :account="account" :demo="demo" :settings="state.settings" :now="now" :pinned="isPinned(account)" :active="isActive(account)" :busy="busy" :connection-error="connectionError" @pin="togglePin(account)" @refresh="refresh"/></div>
+                    </li>
+                  </ul>
+                </div>
               </template>
               <template v-else-if="!compact"><AccountCard v-for="account in visibleAccounts" :key="account.id" :account="account" :demo="demo" :settings="state.settings" :now="now" :pinned="isPinned(account)" :active="isActive(account)" :busy="busy" :connection-error="connectionError" @pin="togglePin(account)" @refresh="refresh"/></template>
               <div v-if="!visibleAccounts.length" class="filter-empty"><AppIcon :name="filter === 'claude' ? 'claude' : 'codex'" :size="25"/><p>No {{ filter === 'claude' ? 'Claude' : 'Codex' }} accounts yet.</p><button class="text-button" @click="openSettings('accounts')">Add an account<AppIcon name="plus" :size="13"/></button></div>

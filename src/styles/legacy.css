@@ -1566,161 +1566,6 @@ input::placeholder {
   height: 100%;
   max-height: none;
 }
-.compact-columns,.compact-row {
-  display: grid;
-  grid-template-columns: 28px minmax(0,1fr) 44px 44px 58px 12px;
-  align-items: center;
-  column-gap: 10px;
-}
-.compact-columns {
-  padding: 0 12px 7px;
-  font-size: 12px;
-  line-height: 1.3;
-  color: var(--tertiary);
-}
-.compact-columns>span {
-  text-align: right;
-}
-.compact-columns>span:first-child {
-  grid-column: 3;
-}
-.compact-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.compact-item {
-  background: var(--card);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 1px 2px #00000002;
-}
-.compact-row {
-  width: 100%;
-  min-height: 52px;
-  padding: 9px 12px;
-  border-radius: var(--radius-lg);
-  text-align: left;
-  color: var(--ink);
-  transition: background-color .15s;
-}
-.compact-row:hover {
-  background: color-mix(in srgb,var(--hover),transparent 55%);
-}
-.compact-row:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-.compact-row .compact-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-.compact-identity {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.compact-name {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -.1px;
-}
-.compact-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.compact-pin {
-  flex-shrink: 0;
-  color: var(--accent);
-}
-.compact-plan,.compact-status {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--tertiary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.compact-status {
-  color: var(--warning);
-}
-.compact-status.compact-status-quiet {
-  color: var(--secondary);
-}
-.compact-value,.compact-reset,.compact-empty {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.compact-value {
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -.15px;
-  color: var(--tertiary);
-}
-.compact-value.limiting {
-  font-weight: 600;
-  color: var(--ink);
-}
-.compact-value.quota-low {
-  color: var(--warning);
-}
-.compact-reset {
-  font-size: 13px;
-  color: var(--tertiary);
-}
-.compact-row.no-values .compact-identity {
-  grid-column: 2 / 5;
-}
-.compact-empty {
-  grid-column: 5;
-  color: var(--tertiary);
-}
-.account-stale .compact-value {
-  font-weight: 500;
-  color: var(--tertiary);
-}
-.compact-chevron {
-  color: var(--tertiary);
-  transition: transform .18s;
-}
-.compact-chevron.rotated {
-  transform: rotate(180deg);
-}
-.compact-detail {
-  border-top: 1px solid var(--line);
-  margin: 0 12px;
-}
-.compact-detail .account-card {
-  background: transparent;
-  box-shadow: none;
-  padding: 6px 0 14px;
-  margin: 0;
-}
-.compact-detail .account-heading {
-  min-height: 25px;
-  margin-bottom: 8px;
-}
-.compact-detail .pin-button {
-  opacity: 1;
-}
-.compact-detail .account-heading>.provider-mark,.compact-detail .account-heading h2,.compact-detail .account-subline>.middot,.compact-detail .account-plan {
-  display: none;
-}
-.compact-detail .account-heading p {
-  margin: 0;
-}
 @media(max-width:480px) {
   .preview-stage {
     padding: 0;
@@ -1802,10 +1647,6 @@ input::placeholder {
   .modal-backdrop {
     padding: 20px;
   }
-  .compact-columns,.compact-row {
-    grid-template-columns: 24px minmax(0,1fr) 40px 40px 50px 10px;
-    column-gap: 7px;
-  }
   .settings-header {
     padding-left: 15px;
     padding-right: 17px;
@@ -1814,23 +1655,6 @@ input::placeholder {
 @media(max-width:320px) {
   .app-header:has(.account-filters) .wordmark,.account-filters button span,.settings-autosave {
     display: none;
-  }
-}
-.account-list {
-  container-type: inline-size;
-}
-@container (max-width: 300px) {
-  .compact-columns,.compact-row {
-    grid-template-columns: 24px minmax(0,1fr) 40px 40px 10px;
-  }
-  .compact-columns>span:last-child,.compact-reset {
-    display: none;
-  }
-  .compact-row.no-values .compact-identity {
-    grid-column: 2 / 4;
-  }
-  .compact-empty {
-    grid-column: 4;
   }
 }
 @media(prefers-reduced-motion:reduce) {
