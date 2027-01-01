@@ -18,7 +18,7 @@ Pending:
 
 - CI on `main`: frontend with Chromium and WebKit, macOS (formatting, Clippy, Rust tests, universal build) and Windows x64.
 - The tag build and the draft release checks: file list, `SHA256SUMS.txt` against every file, `gh attestation verify` for provenance and the SBOM, `hdiutil verify` on the DMG, and `latest.json` naming 0.13.0.
-- The signed updater install test against the exact draft archive, including the tampered-bytes and wrong-signed-version rejections. It needs a Mac.
+- The signed updater install test against the exact draft archive, including the tampered-bytes and wrong-signed-version rejections. The tag build now runs it on the macOS runner.
 - macOS and Windows checks in [native-checks.md](native-checks.md), owner, tracked in [#45](https://github.com/Abulkosim/margin/issues/45). Every screen changed in this release, so the whole list applies, not only the update check.
 
 ## v0.12.1 (2026-12-28)
