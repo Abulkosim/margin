@@ -4,7 +4,7 @@ Status must describe checks actually run, not the presence of test code. Record 
 
 ## v0.13.0 (2027-01-01)
 
-Prepared 2027-01-01 on Linux (Ubuntu 24.04, Node 22.24, pnpm 11.25); the project asks for Node 24 or later, and CI runs that. The release is not tagged. **Nothing here has run on a real Mac or Windows machine**, and the rebuilt interface has not been opened in the native window on either.
+Prepared 2027-01-01 on Linux (Ubuntu 24.04, Node 22.24, pnpm 11.25); the project asks for Node 24 or later, and CI runs that. **Nothing here has run on a real Mac or Windows machine**, and the rebuilt interface has not been opened in the native window on either.
 
 `pnpm typecheck` and `pnpm build` passed. `pnpm test` passed (133 frontend tests). `pnpm test:scripts` passed (41 tests, including `scripts/check-docs.mjs`). `node scripts/check-release.mjs v0.13.0` and `node scripts/check-docs.mjs` passed.
 
@@ -14,11 +14,23 @@ Prepared 2027-01-01 on Linux (Ubuntu 24.04, Node 22.24, pnpm 11.25); the project
 
 Not run here: `cargo fmt`, Clippy and the Rust tests. No Rust source changed in this release; the only change under `src-tauri` is the version in `Cargo.toml`, `Cargo.lock` and `tauri.conf.json`. The lockfile was edited by hand because the crates are not available offline, so `cargo metadata --locked` has not confirmed it. `pnpm audit`, `cargo audit` and `cargo deny` were not run.
 
-Pending:
+CI on `main` at `57e2abe` passed: [Verify and build](https://github.com/Abulkosim/margin/actions/runs/53155195828) (frontend with Chromium and WebKit, macOS formatting, Clippy, Rust tests and the universal build, Windows x64) and [Security](https://github.com/Abulkosim/margin/actions/runs/53155195869) (`cargo audit`, `cargo deny`, `pnpm audit`), after `zbus` 5.19.3 and `zvariant` 5.15.3 cleared RUSTSEC-2026-0740, -0741 and -0752. That also confirmed the hand-edited `Cargo.lock`.
 
-- CI on `main`: frontend with Chromium and WebKit, macOS (formatting, Clippy, Rust tests, universal build) and Windows x64.
-- The tag build and the draft release checks: file list, `SHA256SUMS.txt` against every file, `gh attestation verify` for provenance and the SBOM, `hdiutil verify` on the DMG, and `latest.json` naming 0.13.0.
-- The signed updater install test against the exact draft archive, including the tampered-bytes and wrong-signed-version rejections. The tag build now runs it on the macOS runner.
+The [tag build](https://github.com/Abulkosim/margin/actions/runs/53173363100) for `v0.13.0` passed and created the draft. Its browser job ran 728 tests (364 each in Chromium and WebKit, 0 failures). Its macOS job ran `src-tauri/tests/updater_install.rs` on the signed `Margin.app.tar.gz` it had just built: the archive installed into a disposable app, and altered bytes and a mismatched signed version were rejected (1 passed).
+
+Draft checked 2027-01-01 from Linux:
+
+- Ten files: the DMG, `Margin.app.tar.gz`, the NSIS EXE, the MSI, three `.sig` files, `latest.json`, `SHA256SUMS.txt` and `margin-0.13.0.sbom.spdx.json`.
+- `sha256sum -c SHA256SUMS.txt` passed for all eight listed files. `Margin_0.13.0_universal.dmg` is `dd8b74c8ef40a3dd56676a87c35ae935fffcb6469a823628f6cdaa581f954a0f`; `Margin.app.tar.gz` is `d8cdc77767d0968a21acf37f109a9a7913cd0c076d27bae65b4781f522dbdf21`.
+- `scripts/updater-signature.mjs` verified all three signatures against the public key in `tauri.conf.json` and version 0.13.0, and rejected the archive with one bit changed and with version 9.9.9.
+- `latest.json` names 0.13.0, carries this changelog as its notes, and every URL points at the `v0.13.0` release.
+- GitHub lists a build provenance attestation and an SPDX attestation for the DMG and the archive. `gh attestation verify` could not run: the machine's network does not reach the Sigstore trust root.
+
+Published 2027-01-01 19:08 UTC by the owner from the GitHub release page, marked latest. `packaging/homebrew/Casks/margin.rb` names 0.13.0 and the published DMG's checksum.
+
+Still not run:
+
+- `hdiutil verify` on the DMG, and opening the app. Both need a Mac.
 - macOS and Windows checks in [native-checks.md](native-checks.md), owner, tracked in [#45](https://github.com/Abulkosim/margin/issues/45). Every screen changed in this release, so the whole list applies, not only the update check.
 
 ## v0.12.1 (2026-12-28)
