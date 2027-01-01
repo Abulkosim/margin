@@ -112,19 +112,19 @@ body{overflow:hidden;color:var(--ink);font:var(--weight-regular) var(--text-md)/
 
 const windowImage = popover => `<div class="window"><img src="${dataUrl(popover)}" alt=""></div>`
 
-/** The template tray ring from `src-tauri/src/core/ring.rs`: track, arc from 12 o'clock, centre dot at 20% or less. */
-function trayRing(size, remaining) {
-  const stroke = 0.17 * size
-  const radius = 0.47 * size - stroke / 2
-  const centre = size / 2
-  const circumference = 2 * Math.PI * radius
-  const dot = remaining <= 0.2 ? `<circle cx="${centre}" cy="${centre}" r="${0.15 * size}" fill="currentColor" stroke="none"/>` : ''
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="none" stroke="currentColor">
-    <circle cx="${centre}" cy="${centre}" r="${radius}" stroke-width="${stroke * 0.55}" opacity=".5"/>
-    <circle cx="${centre}" cy="${centre}" r="${radius}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${circumference * remaining} ${circumference}" transform="rotate(-90 ${centre} ${centre})"/>
-    ${dot}
+/** The template tray numbers from `src-tauri/src/core/numeral.rs`: percent left over a meter for each account, on a 22px menu bar. */
+function trayNumber(remaining) {
+  const label = remaining > 0 && remaining < 0.01 ? '<1' : String(Math.floor(remaining * 100))
+  const size = Math.min(12.5, 21 / (label.length * 0.647))
+  const fill = remaining > 0 ? Math.max(2.2, remaining * 21) : 0
+  return `<svg width="21" height="22" viewBox="0 0 21 22" fill="currentColor">
+    <text x="10.5" y="13.2" text-anchor="middle" font-size="${size}" font-weight="600" style="font-variant-numeric:tabular-nums;letter-spacing:0">${label.replace('<', '&lt;')}</text>
+    <rect y="16" width="21" height="2.2" rx="1.1" opacity=".35"/>
+    <rect y="16" width="${fill}" height="2.2" rx="1.1"/>
   </svg>`
 }
+
+const trayNumbers = amounts => amounts.map(trayNumber).join('')
 
 function heroPage(theme, popover) {
   const date = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: TIME_ZONE }).format(NOW).replace(',', '')
@@ -136,7 +136,7 @@ body{position:relative;background:var(--stage)}
 .bar strong{font-weight:var(--weight-semibold)}
 .bar .spacer{flex:1}
 .bar .status{display:flex;align-items:center;gap:14px}
-.bar .tray{position:relative;display:grid;place-items:center;width:30px;height:22px;border-radius:5px;background:var(--pressed)}
+.bar .tray{position:relative;display:flex;align-items:center;gap:7px;height:22px;padding:0 5px;border-radius:5px;background:var(--pressed)}
 .bar .glyph{color:var(--secondary)}
 .tray .window{position:absolute;top:25px;left:50%;margin-left:${-WIDTH / 2}px}
 .side{position:absolute;top:206px;left:56px;width:600px}
@@ -152,7 +152,7 @@ body{position:relative;background:var(--stage)}
 .note{position:absolute;left:56px;bottom:28px;padding:5px 12px;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--line);color:var(--tertiary);font-size:var(--text-sm);font-weight:var(--weight-medium)}
 </style>
 <div class="bar"><strong>Terminal</strong><span>Shell</span><span>Edit</span><span>View</span><span>Window</span><span class="spacer"></span>
-  <div class="status"><span class="tray">${trayRing(18, 0.18)}${windowImage(popover)}</span>
+  <div class="status"><span class="tray">${trayNumbers([0.42, 0.68, 0.18])}${windowImage(popover)}</span>
   <svg class="glyph" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="14" height="8" rx="2.5"/></svg>
   <svg class="glyph" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="9" r="6"/></svg>
   <span>${date}&ensp;${time}</span></div></div>

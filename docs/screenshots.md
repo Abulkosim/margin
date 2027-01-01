@@ -29,7 +29,7 @@ The page around the popover is transparent. The popover is drawn as in the nativ
 | `docs/images/overview-light.png`, `overview-dark.png` | `?demo=1` cards, lowest remaining first: Studio (18% session, run-out line, Sonnet chip and a reset grant), Personal (Active, three model chips), then the top of Work. The pin shows on every card. |
 | `docs/images/compact-light.png`, `compact-dark.png` | `?demo=1&state=compact&layout=compact`: five accounts in one group, pinned first, the tighter limit in full ink, last-known and signed-out rows last. The popover fits its content and is centred in the frame. |
 | `docs/images/history-light.png`, `history-dark.png` | History open on Personal, Session tab, with the card at the top of the list: a low stretch in amber, a new period, a shaded gap, and the legend. |
-| `docs/images/settings-light.png` | Top of Settings, General tab: Appearance (Theme, Overview, Account order), Tray (Tray account, Tray shows, Show percentage next to icon), and Refresh. Notifications, Startup, Updates and Support are below the fold. |
+| `docs/images/settings-light.png` | Top of Settings, General tab: Appearance (Theme, Overview, Account order), Tray (Tray account, Tray shows, Tray style), and Refresh. Notifications, Startup, Updates and Support are below the fold. |
 | `docs/images/settings-menu-light.png`, `settings-menu-dark.png` | Settings with the Tray account menu open and its selected option visible. |
 
 All nine PNGs are 840×1320 pixels with a transparent background. Earlier screenshots remain available at their release tags.
@@ -38,7 +38,7 @@ Caption browser captures as browser previews with sample data. Native screenshot
 
 ## README hero
 
-`docs/images/hero-light.png` and `hero-dark.png` (2400×1520) are composites, not native screenshots: a plain menu bar drawn in HTML with the tray ring (lowest account, Studio session at 18%, template style from `src-tauri/src/core/ring.rs`), the overview capture under it with the popover shadow from `src/design/tokens.css`, and a terminal showing `margin --line` for the sample Personal and Work accounts (format per the `cli.rs` tests). The menu bar clock matches the fixed capture time. A “Preview with sample data” label stays visible. No OS or vendor marks.
+`docs/images/hero-light.png` and `hero-dark.png` (2400×1520) are composites, not native screenshots: a plain menu bar drawn in HTML with the tray numbers (one per sample account in Accounts order: Personal 42, Work 68, Studio 18; template style from `src-tauri/src/core/numeral.rs`), the overview capture under it with the popover shadow from `src/design/tokens.css`, and a terminal showing `margin --line` for the sample Personal and Work accounts (format per the `cli.rs` tests). The menu bar clock matches the fixed capture time. A “Preview with sample data” label stays visible. No OS or vendor marks.
 
 ## Social preview
 
@@ -51,4 +51,4 @@ Both are browser previews with sample data (light theme), not recordings of the 
 
 ## Tray icon
 
-`docs/images/tray/` holds the native tray icon contact sheet, written by the ignored `write_previews` test in `src-tauri/src/core/ring.rs`. The capture script does not touch it.
+`docs/images/tray/` holds the native tray icon contact sheets, written by the ignored `write_previews` tests: `numbers-sheet.png` from `src-tauri/src/core/numeral.rs` (menu bar template on light and dark, then taskbar squares at 16, 20, 24 and 32 px) and `contact-sheet.png` from `src-tauri/src/core/ring.rs`. The capture script does not touch them.

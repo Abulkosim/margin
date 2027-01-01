@@ -45,7 +45,7 @@ Use dedicated test accounts for checks 5 to 7, not sign-ins you depend on. Margi
 11. **Display scaling.** At 125%, 150%, and 200% (Settings → System → Display), open the popover and Settings.
     Expected: sharp text, no clipping, anchored to the tray, also on a secondary monitor if there is one.
 12. **Taskbar icon.** At 16px on light and dark taskbars, with the taskbar on two different edges.
-    Expected: the icon is legible and its usage state can be read in each.
+    Expected: the number is legible and its meter colour can be read in each. Repeat with Settings → General → Tray → **Tray style** set to Ring.
 13. **Command line.** In Command Prompt, run `"%LOCALAPPDATA%\Margin\Margin.exe" --line` (MSI installs use `"%ProgramFiles%\Margin\Margin.exe" --line`). Repeat with `--line --all` and `--json | more`.
     Expected: the same usage as the popover.
 
@@ -53,6 +53,7 @@ Use dedicated test accounts for checks 5 to 7, not sign-ins you depend on. Margi
 
 14. **In-app update, menu bar, and sleep.** Update in the app from the previous release. Check the popover against the icon on a light and a dark menu bar. Sleep and wake.
     Expected: new version with settings kept, popover under the icon, and the tray updated within 10 seconds of waking.
+    With two or more accounts: one number per account in Accounts order, each about as tall as the clock's digits and sitting on the same line, sharp on a Retina and a non-Retina display, and the tooltip names each account. Switch **Tray account** to one account, then **Tray style** to Ring: the icon narrows each time and the popover stays under it.
 15. **12-hour clock.** Turn on 12-hour time in System Settings → General → Date & Time, then restart Margin.
     Expected: notifications and the popover show times like "4:30 PM".
 16. **Claude Code statusline.** Add `margin --line` to Claude Code's statusline as in the README.

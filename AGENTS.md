@@ -85,7 +85,7 @@ Account {
 - Discovery: scan default dirs + any `*claude*` / `*codex*` dotdirs in `$HOME`; user can add paths.
 - Poll each account independently, staggered, backoff on 429. Default interval ~60s active window, slower when idle.
 - "Make active": copies that account's credential file into the default config dir (what claude-swap does). Confirm before overwrite, back up previous.
-- Tray shows one account (your call: worst remaining or pinned). Popover shows all.
+- Tray shows percent left as a number: one per account in the macOS menu bar, one account (lowest remaining or pinned) on Windows. Popover shows all.
 
 ## Architecture sketch (adjust freely)
 
