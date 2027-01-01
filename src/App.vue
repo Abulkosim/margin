@@ -309,7 +309,7 @@ onUnmounted(() => {
     <div v-else ref="shell" class="app-shell" :class="{ 'is-preview': demo, 'fit-content': fitsContent }" :data-fit-height="fitHeight">
       <div v-if="demo || nativeArrowX !== null" class="popover-arrow" :style="demo ? undefined : nativeArrowStyle" aria-hidden="true"/>
       <div ref="popover" class="popover">
-        <div v-if="state.recovery" class="banner notice-banner recovery-banner" role="alert">
+        <div v-if="state.recovery" class="banner notice-banner" role="alert">
           <AppIcon name="alert" :size="14"/>
           <div class="banner-copy">
             <p>Settings file couldn’t be read. Reset keeps a backup next to it.</p>
@@ -325,7 +325,7 @@ onUnmounted(() => {
               <button v-for="option in filterOptions" :key="option.id" :aria-pressed="filter === option.id" @click="filter = option.id">{{ option.label }} <span class="count">{{ counts[option.id] }}</span></button>
             </div>
             <span class="spacer"/>
-            <AppTooltip :text="refreshing ? 'Checking usage' : 'Refresh usage'" :keys="refreshing ? undefined : [modifierKey, 'R']"><button class="icon-button refresh-button" aria-label="Refresh usage" :disabled="busy || refreshing" @click="refresh"><AppIcon name="refresh" :size="16"/></button></AppTooltip>
+            <AppTooltip :text="refreshing ? 'Checking usage' : 'Refresh usage'" :keys="refreshing ? undefined : [modifierKey, 'R']"><button class="icon-button" aria-label="Refresh usage" :disabled="busy || refreshing" @click="refresh"><AppIcon name="refresh" :size="16"/></button></AppTooltip>
             <AppTooltip :text="updater.available.value ? 'Settings · update available' : 'Settings'" :keys="[modifierKey, ',']"><button class="icon-button settings-button" :aria-label="updater.available.value ? 'Settings, update available' : 'Open settings'" @click="openSettings()"><AppIcon name="settings" :size="16"/><span v-if="updater.available.value" class="update-dot" aria-hidden="true"/></button></AppTooltip>
           </header>
 
@@ -375,7 +375,7 @@ onUnmounted(() => {
               <template v-else>{{ status }}</template>
             </span>
             <span class="spacer"/>
-            <button class="text-button footer-add" @click="openSettings('accounts')"><AppIcon name="plus" :size="13"/>Add account</button>
+            <button class="text-button" @click="openSettings('accounts')"><AppIcon name="plus" :size="13"/>Add account</button>
           </footer>
         </template>
 
