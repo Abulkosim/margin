@@ -322,7 +322,7 @@ const shots: Shot[] = [
     await page.getByRole('button', { name: 'Remove Studio', exact: true }).click()
   } },
   { name: 'settings-general', url: '/?demo=1', all: true, run: page => settings(page) },
-  ...['Tray & refresh', 'Notifications', 'Startup', 'Updates', 'Support'].map(heading => ({
+  ...['Tray', 'Refresh', 'Notifications', 'Startup', 'Updates', 'Support'].map(heading => ({
     name: `settings-${heading.toLowerCase().replace(/[^a-z]+/g, '-')}`, url: '/?demo=1', run: async (page: Page) => { await settings(page); await section(page, heading) },
   })),
   { name: 'settings-fast-usage', url: '/?demo=1', run: async page => {
