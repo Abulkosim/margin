@@ -9,7 +9,7 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-747a87)](LICENSE)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Abulkosim/margin/badge)](https://scorecard.dev/viewer/?uri=github.com/Abulkosim/margin)
 
-[Download](https://github.com/Abulkosim/margin/releases/latest) · [Install](#install) · [Connect accounts](#connect-accounts) · [Command line](#command-line) · [Privacy](#privacy) · [Changelog](CHANGELOG.md)
+[Download](https://github.com/Abulkosim/margin/releases/latest) · [Install](#install) · [Keyboard](#keyboard) · [Connect accounts](#connect-accounts) · [Command line](#command-line) · [Privacy](#privacy) · [Changelog](CHANGELOG.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png" />
@@ -35,8 +35,9 @@ Updates are signed and verified in the app. Margin checks daily and never instal
 - **Many accounts at once.** Finds existing Claude Code and Codex sign-ins, including separate configuration folders; add more in Settings.
 - **Make active (beta).** Switch which account Claude Code or Codex uses, after a confirmation, with a backup of the previous sign-in. It hasn't had enough real-world testing yet.
 - **Session, weekly, and model limits.** Usage remaining, reset countdown and time, and a pace line: "On pace", or when usage runs out at the current rate.
-- **Last-known values, labeled.** A failed request keeps the last reading with its age. Missing data stays unknown, never guessed.
-- **Alerts.** Choose alerts at 50%, 20%, 10%, 5%, or 0% left. Margin can also warn when a limit may run out early, when an account stops updating for 30 minutes, or when a session or weekly limit resets after a usage alert. Connection errors count as not updating only while an account from the other provider still updates, so offline time and sleep stay silent. With one provider, Margin can't tell a usage server failure from being offline and stays quiet. Settings has a test notification; Margin can tell it sent one, not that the system displayed it.
+- **Cards or a compact table.** One card per account, or one row per account that opens to the same detail. Switch in Settings → General → Appearance → **Overview**, or with ⌘1 and ⌘2.
+- **Last-known values, labeled.** A failed request keeps the last reading with its age. A limit past its reset shows a dashed bar and no percentage until the next reading. Missing data stays unknown, never guessed.
+- **Alerts.** Choose any of 50%, 20%, 10%, 5%, or 0% left in Settings → General → Notifications → **Notify at**. Margin can also warn when a limit may run out early, when an account stops updating for 30 minutes, or when a session or weekly limit resets after a usage alert. Connection errors count as not updating only while an account from the other provider still updates, so offline time and sleep stay silent. With one provider, Margin can't tell a usage server failure from being offline and stays quiet. Settings has a test notification; Margin can tell it sent one, not that the system displayed it.
 
 ## Command line
 
@@ -84,6 +85,19 @@ CodexBar supports over 100 providers. Pick it if you need more than Claude and C
 
 <sub>Interface previews with sample data.</sub>
 
+## Keyboard
+
+| Keys | Action |
+| --- | --- |
+| ⌘R | Refresh usage |
+| ⌘, | Open Settings |
+| ⌘1, ⌘2 | Cards, compact table |
+| ↑ ↓ Home End | Move between rows in the compact table |
+| → ← | Open or close the focused row |
+| Esc | Leave Settings, or close the window |
+
+On Windows, use Ctrl in place of ⌘.
+
 ## Connect accounts
 
 Sign in through Claude Code or Codex first. Margin reads those OAuth credentials; API-key-only accounts are unsupported. Keep each account in its own configuration folder.
@@ -106,7 +120,7 @@ $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-work"
 claude
 ```
 
-Margin scans home dotfolders containing `claude` or `codex` on first launch. To scan again, use **Settings → Accounts → Find accounts**. For a folder elsewhere, use **Add account → Choose folder…**. Apps opened from Finder or the Start menu may not see terminal environment variables.
+Margin scans home dotfolders containing `claude` or `codex` on first launch. To scan again, use **Settings → Accounts → Find accounts**. For a folder elsewhere, use **Add account** at the end of that list, then **Choose folder…**. To rename an account, use the pencil in its row. Apps opened from Finder or the Start menu may not see terminal environment variables.
 
 Idle means the Claude token expired on disk. Margin shows the last reading and the command that gets a new one. Signed out? Margin shows the command to run. For a custom Codex account, run `codex login` with that `CODEX_HOME`. Claude usage needs the `user:profile` OAuth scope.
 

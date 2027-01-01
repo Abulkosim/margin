@@ -55,9 +55,9 @@ Open the printed URL with `?demo=1`. Sample accounts are labeled as such. The pl
 | `switch-restore` | A failed Make active with its Restore backup offer (Settings) |
 | `update-available` | An update ready to install (Settings) |
 
-Add `&prompt=1` to show the Start at login prompt, and `&location=outside` to show the warning for a copy outside Applications.
+Add `&layout=cards` or `&layout=compact` to set the overview, `&prompt=1` to show the Start at login prompt, and `&location=outside` to show the warning for a copy outside Applications.
 
-States are defined in [`src/lib/demo.ts`](src/lib/demo.ts). Public screenshots follow [docs/screenshots.md](docs/screenshots.md). The [design study](design/directions.html) shows the initial visual directions.
+States are defined in [`src/lib/demo.ts`](src/lib/demo.ts). Public screenshots follow [docs/screenshots.md](docs/screenshots.md); `pnpm screenshots` retakes them. The interface follows [docs/design.md](docs/design.md). The [design study](design/directions.html) shows the directions considered before the first release.
 
 ## Test
 
