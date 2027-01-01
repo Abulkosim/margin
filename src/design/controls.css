@@ -152,7 +152,7 @@
   max-width: min(320px,calc(100vw - 24px),var(--reka-select-content-available-width,320px));
   max-height: min(320px,var(--reka-select-content-available-height,320px));
   overflow: hidden;
-  padding: 4px;
+  padding: 3px;
   border-radius: var(--radius-md);
   background: var(--raised);
   box-shadow: var(--shadow-raised);
@@ -161,6 +161,8 @@
 }
 .app-select-content .app-select-viewport {
   min-height: 0;
+  padding: 1px;
+  scroll-padding-block: 1px;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--track) transparent;
@@ -211,6 +213,9 @@
   right: 8px;
   display: inline-flex;
   color: var(--ink);
+}
+.menu {
+  padding: 4px;
 }
 .menu-separator {
   height: 1px;
@@ -434,4 +439,16 @@
 .app-tooltip-keys {
   display: inline-flex;
   gap: 2px;
+}
+.field-error {
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+.skeleton {
+  border-radius: var(--radius-xs);
+  background: var(--track);
+  animation: skeleton-pulse 1.4s var(--ease) infinite;
+}
+@keyframes skeleton-pulse {
+  50% { opacity: .5; }
 }

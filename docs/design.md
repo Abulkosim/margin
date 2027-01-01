@@ -100,7 +100,7 @@ Weights: `--weight-regular` for body and hints, `--weight-medium` for labels and
 | `.button`, `.button-primary`, `.button-danger`, `.button-small`, `.button-large` | Secondary by default. One primary per view. |
 | `.text-button` | Low-emphasis action in a section head, row or footer. |
 | `.icon-button`, `.icon-button-small` | Always has an accessible name and a tooltip. |
-| `.text-input` | Single-line input. Errors go below it in `--danger`, `--text-sm`. |
+| `.text-input`, `.field-error` | Single-line input. The error goes below it as `.field-error`. |
 | `AppSelect` | A choice among named options. |
 | `AppSwitch` | A setting that applies at once. |
 | `.segmented` | Two to four exclusive options that fit on one line. Mark the selection with `aria-pressed`, `aria-selected` or `aria-checked`. |
@@ -110,7 +110,8 @@ Weights: `--weight-regular` for body and hints, `--weight-medium` for labels and
 | `.meter`, `.meter-warning`, `.meter-danger` | A 4px bar. Ink when fine, amber when low, red when out. |
 | `.kbd` | A key. |
 | `AppTooltip` | `text` plus optional `keys`. |
-| `.banner` | A problem that needs an action, above the content it concerns. |
+| `.banner`, `.banner-danger` | A problem that needs an action, above the content it concerns. Amber by default, red for a failure. |
+| `.skeleton` | A loading placeholder shaped like the content it stands for. |
 | `.toast` | The result of an action. One line. |
 | `.empty`, `.empty-glyph` | Nothing to show: a glyph, a title, one sentence, one action. |
 | `.menu`, `.menu-item`, `.menu-separator` | Action menus; same look as the select list. |

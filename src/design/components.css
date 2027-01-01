@@ -115,6 +115,11 @@
   color: var(--warning);
   font-size: var(--text-sm);
 }
+.banner-danger {
+  background: var(--danger-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--danger-fill) 28%,transparent);
+  color: var(--danger);
+}
 .toast {
   display: inline-flex;
   align-items: center;
