@@ -27,7 +27,7 @@ In Windows Command Prompt, run `"%LOCALAPPDATA%\Margin\Margin.exe" --line`. For 
 
 Margin checks `CLAUDE_CONFIG_DIR` and `CODEX_HOME` separately. If a variable points to a folder Margin doesn’t track, that provider shows `not tracked`. If it’s unset, Margin shows the default folder (`~/.claude` or `~/.codex`). If that folder isn’t tracked, it uses the tray selection for that provider.
 
-`--line --all` prints one row per account, Claude first, in your account order. `--line --short` shows one account and one window, following **Tray account** and **Tray shows** in Settings. `--line --short --all` puts all accounts on one line (`Personal 42% · Work 68%`).
+`--line --all` prints one row per account, Claude first, in your account order. `--line --short` shows one account and one window, following **Tray account** and **Tray shows** in Settings (with **Every account**, the lowest one). `--line --short --all` puts all accounts on one line (`Personal 42% · Work 68%`).
 
 `--line` uses colors in a terminal or under Claude Code unless `NO_COLOR` is nonempty. Override with `--line --color` or `--line --no-color`. Short output is always plain. Only the 16 basic colors are used, so your terminal theme applies: yellow below 40% remaining, red below 20%, bold red at 0%.
 

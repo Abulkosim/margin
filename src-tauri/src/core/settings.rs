@@ -14,8 +14,17 @@ pub enum Theme {
 #[serde(rename_all = "camelCase")]
 pub enum TrayMode {
     Pinned,
-    #[default]
     Lowest,
+    #[default]
+    All,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum TrayStyle {
+    #[default]
+    Number,
+    Ring,
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
@@ -72,6 +81,7 @@ pub struct Settings {
     pub notification_permission: NotificationPermission,
     pub tray_mode: TrayMode,
     pub tray_metric: TrayMetric,
+    pub tray_style: TrayStyle,
     pub tray_show_percent: bool,
     pub pinned_account_id: Option<String>,
     pub autostart: bool,
@@ -96,8 +106,9 @@ impl Default for Settings {
             burn_threshold: 20,
             weekly_digest: false,
             notification_permission: NotificationPermission::Unasked,
-            tray_mode: TrayMode::Lowest,
+            tray_mode: TrayMode::All,
             tray_metric: TrayMetric::Core,
+            tray_style: TrayStyle::Number,
             tray_show_percent: false,
             pinned_account_id: None,
             autostart: false,
@@ -251,6 +262,7 @@ impl Settings {
                 "Tray shows",
                 notes,
             ),
+            tray_style: field(&map, "trayStyle", defaults.tray_style, "Tray style", notes),
             tray_show_percent: field(
                 &map,
                 "trayShowPercent",
@@ -287,6 +299,10 @@ impl Settings {
                 notes,
             ),
         };
+        // Saved before the tray could show a number for every account: "lowest" was the default, not a choice.
+        if !map.contains_key("trayStyle") && settings.tray_mode == TrayMode::Lowest {
+            settings.tray_mode = TrayMode::All;
+        }
         if !(30..=3600).contains(&settings.poll_interval_seconds) {
             settings.poll_interval_seconds = defaults.poll_interval_seconds;
             reset_note("Refresh interval", notes);
@@ -379,14 +395,24 @@ mod tests {
     }
 
     #[test]
-    fn new_installs_follow_the_lowest_account_and_saved_modes_win() {
+    fn new_installs_show_every_account_and_saved_modes_win() {
         let mut notes = Vec::new();
         for value in [None, Some(serde_json::json!({}))] {
             assert_eq!(
                 Settings::recover(value, &mut notes).tray_mode,
-                TrayMode::Lowest
+                TrayMode::All
             );
         }
+        let upgraded = Settings::recover(
+            Some(serde_json::json!({ "trayMode": "lowest" })),
+            &mut notes,
+        );
+        assert_eq!(upgraded.tray_mode, TrayMode::All);
+        let chosen = Settings::recover(
+            Some(serde_json::json!({ "trayMode": "lowest", "trayStyle": "number" })),
+            &mut notes,
+        );
+        assert_eq!(chosen.tray_mode, TrayMode::Lowest);
         let settings = Settings::recover(
             Some(serde_json::json!({ "trayMode": "pinned", "pinnedAccountId": "claude-a" })),
             &mut notes,
@@ -416,6 +442,31 @@ mod tests {
         );
         assert_eq!(settings.tray_metric, TrayMetric::Core);
         assert_eq!(notes, vec!["Tray shows was reset to its default."]);
+    }
+
+    #[test]
+    fn tray_style_defaults_to_number_and_recovers_unknown_values() {
+        let mut notes = Vec::new();
+        let settings =
+            Settings::recover(Some(serde_json::json!({ "trayMode": "all" })), &mut notes);
+        assert_eq!(settings.tray_mode, TrayMode::All);
+        assert_eq!(settings.tray_style, TrayStyle::Number);
+        assert!(notes.is_empty());
+        let settings =
+            Settings::recover(Some(serde_json::json!({ "trayStyle": "ring" })), &mut notes);
+        assert_eq!(settings.tray_style, TrayStyle::Ring);
+        let settings =
+            Settings::recover(Some(serde_json::json!({ "trayStyle": "bars" })), &mut notes);
+        assert_eq!(settings.tray_style, TrayStyle::Number);
+        assert_eq!(notes, vec!["Tray style was reset to its default."]);
+        let saved = serde_json::to_value(Settings {
+            tray_mode: TrayMode::All,
+            tray_style: TrayStyle::Ring,
+            ..Settings::default()
+        })
+        .unwrap();
+        assert_eq!(saved["trayMode"], "all");
+        assert_eq!(saved["trayStyle"], "ring");
     }
 
     #[test]

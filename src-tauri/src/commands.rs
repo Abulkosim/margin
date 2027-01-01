@@ -153,7 +153,7 @@ fn remove(state: &mut AppState, id: &str) -> Result<(), String> {
     state.accounts.retain(|account| account.id != id);
     if state.settings.pinned_account_id.as_deref() == Some(id) {
         state.settings.pinned_account_id = None;
-        state.settings.tray_mode = TrayMode::Lowest;
+        state.settings.tray_mode = TrayMode::default();
     }
     Ok(())
 }
@@ -378,11 +378,11 @@ mod tests {
     }
 
     #[test]
-    fn discovery_follows_the_lowest_account_without_pinning() {
+    fn discovery_shows_every_account_without_pinning() {
         let mut state = empty();
         merge_discovered(&mut state, vec![account("a"), account("b")], &[], true);
         assert_eq!(state.accounts.len(), 2);
-        assert_eq!(state.settings.tray_mode, TrayMode::Lowest);
+        assert_eq!(state.settings.tray_mode, TrayMode::All);
         assert_eq!(state.settings.pinned_account_id, None);
         assert_eq!(state.settings.overview_layout, OverviewLayout::Cards);
     }
@@ -411,7 +411,7 @@ mod tests {
         assert_eq!(state.settings.pinned_account_id.as_deref(), Some("a"));
         remove(&mut state, "a").unwrap();
         assert_eq!(state.settings.pinned_account_id, None);
-        assert_eq!(state.settings.tray_mode, TrayMode::Lowest);
+        assert_eq!(state.settings.tray_mode, TrayMode::All);
         assert!(remove(&mut state, "a").is_err());
     }
 }

@@ -118,6 +118,10 @@ test('settings use the same limits as Rust', () => {
   const { trayShowPercent: __, ...withoutPercent } = defaultSettings
   assert.equal(settingsSchema.parse(withoutPercent).trayShowPercent, false)
   assert.equal(settingsSchema.safeParse({ ...defaultSettings, trayShowPercent: 'yes' }).success, false)
+  const { trayStyle: ____, ...withoutStyle } = defaultSettings
+  assert.equal(settingsSchema.parse(withoutStyle).trayStyle, 'number')
+  assert.equal(settingsSchema.parse({ ...defaultSettings, trayMode: 'all', trayStyle: 'ring' }).trayMode, 'all')
+  assert.equal(settingsSchema.safeParse({ ...defaultSettings, trayStyle: 'bars' }).success, false)
   const { overviewLayout: ___, ...withoutLayout } = defaultSettings
   assert.equal(settingsSchema.parse(withoutLayout).overviewLayout, 'cards')
   assert.equal(settingsSchema.safeParse({ ...defaultSettings, overviewLayout: 'grid' }).success, false)

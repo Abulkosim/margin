@@ -8,7 +8,7 @@ pub enum IconStyle {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Tier {
+pub(super) enum Tier {
     Normal,
     Warn,
     Critical,
@@ -22,15 +22,15 @@ enum Part {
     Mark,
 }
 
-struct Palette {
-    normal: [u8; 3],
-    warn: [u8; 3],
-    critical: [u8; 3],
-    track: [u8; 3],
-    neutral: [u8; 3],
+pub(super) struct Palette {
+    pub normal: [u8; 3],
+    pub warn: [u8; 3],
+    pub critical: [u8; 3],
+    pub track: [u8; 3],
+    pub neutral: [u8; 3],
 }
 
-const LIGHT: Palette = Palette {
+pub(super) const LIGHT: Palette = Palette {
     normal: [0x14, 0x6c, 0x3b],
     warn: [0x9a, 0x4f, 0x00],
     critical: [0xb4, 0x23, 0x18],
@@ -38,7 +38,7 @@ const LIGHT: Palette = Palette {
     neutral: [0x4a, 0x4a, 0x4a],
 };
 
-const DARK: Palette = Palette {
+pub(super) const DARK: Palette = Palette {
     normal: [0x5b, 0xd0, 0x8a],
     warn: [0xff, 0xb5, 0x47],
     critical: [0xff, 0x6b, 0x5e],
@@ -46,13 +46,13 @@ const DARK: Palette = Palette {
     neutral: [0xc8, 0xc8, 0xc8],
 };
 
-const SAMPLES: usize = 8;
+pub(super) const SAMPLES: usize = 8;
 const OUTER: f64 = 0.47;
 const STROKE: f64 = 0.17;
 const TRACK: f64 = 0.55;
 const DOT: f64 = 0.15;
 
-fn tier(value: f64) -> Tier {
+pub(super) fn tier(value: f64) -> Tier {
     if value <= 0.05 {
         Tier::Critical
     } else if value <= 0.2 {
@@ -116,6 +116,7 @@ fn color(part: Part, value: Option<f64>, stale: bool, style: IconStyle) -> ([u8;
     (rgb, 1.0)
 }
 
+#[derive(Clone)]
 pub struct Pixel {
     pub coverage: f64,
     pub rgba: [u8; 4],
@@ -173,31 +174,22 @@ pub fn ring_rgba(size: u32, remaining: Option<f64>, stale: bool, style: IconStyl
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
+pub(super) mod bars {
+    use super::IconStyle;
 
-    const SIZES: [u32; 3] = [16, 22, 32];
-    const STATES: [(&str, Option<f64>, bool); 6] = [
-        ("100", Some(100.0), false),
-        ("60", Some(60.0), false),
-        ("20", Some(20.0), false),
-        ("5", Some(5.0), false),
-        ("unknown", None, false),
-        ("stale", Some(60.0), true),
-    ];
     const TEMPLATE_LIGHT: [u8; 3] = [0xf2, 0xf2, 0xf2];
     const TEMPLATE_DARK: [u8; 3] = [0x26, 0x26, 0x26];
     const TASKBAR_LIGHT: [u8; 3] = [0xee, 0xee, 0xee];
     const TASKBAR_DARK: [u8; 3] = [0x20, 0x20, 0x20];
 
-    struct Case {
-        style: IconStyle,
-        background: [u8; 3],
-        tint: Option<[u8; 3]>,
-        name: &'static str,
+    pub struct Case {
+        pub style: IconStyle,
+        pub background: [u8; 3],
+        pub tint: Option<[u8; 3]>,
+        pub name: &'static str,
     }
 
-    fn cases() -> [Case; 4] {
+    pub fn cases() -> [Case; 4] {
         [
             Case {
                 style: IconStyle::Template,
@@ -226,7 +218,7 @@ mod tests {
         ]
     }
 
-    fn luminance(rgb: [f64; 3]) -> f64 {
+    pub fn luminance(rgb: [f64; 3]) -> f64 {
         let channel = |value: f64| {
             let value = value / 255.0;
             if value <= 0.04045 {
@@ -238,16 +230,32 @@ mod tests {
         0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2])
     }
 
-    fn contrast(left: [f64; 3], right: [f64; 3]) -> f64 {
+    pub fn contrast(left: [f64; 3], right: [f64; 3]) -> f64 {
         let (a, b) = (luminance(left), luminance(right));
         (a.max(b) + 0.05) / (a.min(b) + 0.05)
     }
 
-    fn composite(rgba: [u8; 4], tint: Option<[u8; 3]>, background: [u8; 3]) -> [f64; 3] {
+    pub fn composite(rgba: [u8; 4], tint: Option<[u8; 3]>, background: [u8; 3]) -> [f64; 3] {
         let rgb = tint.unwrap_or([rgba[0], rgba[1], rgba[2]]);
         let alpha = f64::from(rgba[3]) / 255.0;
         [0, 1, 2].map(|i| f64::from(rgb[i]) * alpha + f64::from(background[i]) * (1.0 - alpha))
     }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::bars::{cases, composite, contrast, Case};
+    use super::*;
+
+    const SIZES: [u32; 3] = [16, 22, 32];
+    const STATES: [(&str, Option<f64>, bool); 6] = [
+        ("100", Some(100.0), false),
+        ("60", Some(60.0), false),
+        ("20", Some(20.0), false),
+        ("5", Some(5.0), false),
+        ("unknown", None, false),
+        ("stale", Some(60.0), true),
+    ];
 
     fn min_contrast(case: &Case, size: u32, value: Option<f64>, stale: bool) -> f64 {
         let background = case.background.map(f64::from);

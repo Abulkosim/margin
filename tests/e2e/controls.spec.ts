@@ -125,23 +125,58 @@ test('tray metric defaults to session and weekly and saves the choice', async ({
   await expect(metric).toBeFocused()
   const saved = await page.evaluate(() => window.__CONTROL_TEST__?.saved ?? [])
   expect(saved).toHaveLength(1)
-  expect(saved[0]).toMatchObject({ trayMetric: 'weekly', trayMode: 'lowest' })
+  expect(saved[0]).toMatchObject({ trayMetric: 'weekly', trayMode: 'all' })
 })
 
 test.describe('macOS tray percentage', () => {
   test.use({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' })
 
-  test('shows the toggle off by default and saves it', async ({ page }) => {
+  test('offers the toggle with the ring only, off by default, and saves it', async ({ page }) => {
     await installDesktopBridge(page, { state: createDemoState(null), failure: 'none' })
     await page.goto('/')
     await openSettings(page)
     const toggle = page.getByRole('switch', { name: 'Show percentage next to icon', exact: true })
+    await expect(toggle).toHaveCount(0)
+    await page.getByRole('combobox', { name: 'Tray style', exact: true }).click()
+    await page.getByRole('option', { name: 'Ring', exact: true }).click()
     await expect(toggle).toHaveAttribute('aria-checked', 'false')
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-checked', 'true')
     const saved = await page.evaluate(() => window.__CONTROL_TEST__?.saved ?? [])
-    expect(saved).toHaveLength(1)
-    expect(saved[0]).toMatchObject({ trayShowPercent: true, trayMetric: 'core' })
+    expect(saved).toHaveLength(2)
+    expect(saved[1]).toMatchObject({ trayStyle: 'ring', trayShowPercent: true, trayMetric: 'core' })
+  })
+
+  test('every account is a tray choice for numbers and falls back with the ring', async ({ page }) => {
+    await installDesktopBridge(page, { state: createDemoState(null), failure: 'none' })
+    await page.goto('/')
+    await openSettings(page)
+    const tray = page.getByRole('combobox', { name: 'Tray account', exact: true })
+    const style = page.getByRole('combobox', { name: 'Tray style', exact: true })
+    await expect(style).toContainText('Number')
+    await expect(page.getByText('Percent left over a meter.')).toBeVisible()
+    await expect(tray).toContainText('Every account')
+    await expect(page.getByText('One number per account, in Accounts order.')).toBeVisible()
+    await tray.click()
+    await expect(page.getByRole('option').nth(1)).toHaveText('Every account')
+    await page.getByRole('option', { name: 'Lowest remaining', exact: true }).click()
+    await expect(tray).toContainText('Lowest remaining')
+    await expect(page.getByText('Which account the icon follows.')).toBeVisible()
+    await tray.click()
+    await page.getByRole('option', { name: 'Every account', exact: true }).click()
+    await style.click()
+    await expect(page.getByRole('option')).toHaveText(['Number', 'Ring'])
+    await page.getByRole('option', { name: 'Ring', exact: true }).click()
+    await expect(page.getByText('A ring that drains.')).toBeVisible()
+    await expect(tray).toContainText('Lowest remaining')
+    await tray.click()
+    await expect(page.getByRole('option', { name: 'Every account', exact: true })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    const saved = await page.evaluate(() => window.__CONTROL_TEST__?.saved ?? [])
+    expect(saved).toHaveLength(3)
+    expect(saved[0]).toMatchObject({ trayMode: 'lowest', trayStyle: 'number', pinnedAccountId: null })
+    expect(saved[1]).toMatchObject({ trayMode: 'all', trayStyle: 'number', pinnedAccountId: null })
+    expect(saved[2]).toMatchObject({ trayMode: 'all', trayStyle: 'ring' })
   })
 })
 
@@ -154,6 +189,19 @@ test.describe('Windows tray percentage', () => {
     await openSettings(page)
     await expect(page.getByRole('combobox', { name: 'Tray shows', exact: true })).toBeVisible()
     await expect(page.getByText('Show percentage next to icon')).toHaveCount(0)
+    await page.getByRole('combobox', { name: 'Tray style', exact: true }).click()
+    await page.getByRole('option', { name: 'Ring', exact: true }).click()
+    await expect(page.getByText('Show percentage next to icon')).toHaveCount(0)
+  })
+
+  test('offers one account at a time, as the taskbar has room for one number', async ({ page }) => {
+    await installDesktopBridge(page, { state: createDemoState(null), failure: 'none' })
+    await page.goto('/')
+    await openSettings(page)
+    await expect(page.getByRole('combobox', { name: 'Tray style', exact: true })).toContainText('Number')
+    await page.getByRole('combobox', { name: 'Tray account', exact: true }).click()
+    await expect(page.getByRole('option').first()).toHaveText('Lowest remaining')
+    await expect(page.getByRole('option', { name: 'Every account', exact: true })).toHaveCount(0)
   })
 })
 
@@ -200,6 +248,7 @@ for (const theme of ['light', 'dark']) {
 test('a hundred long account names stay scrollable and keyboard reachable', async ({ page }, info) => {
   const state = createDemoState(null)
   const lastLabel = 'Zeta workspace with a very long account label'
+  state.settings = { ...state.settings, trayMode: 'lowest' }
   state.accounts = Array.from({ length: 100 }, (_, index) => accountSchema.parse({
     id: `control-account-${index}`,
     provider: index % 2 === 0 ? 'claude' : 'codex',
@@ -219,7 +268,9 @@ test('a hundred long account names stay scrollable and keyboard reachable', asyn
   await trigger.focus()
   await page.keyboard.press('Space')
   const menu = page.getByRole('listbox')
-  await expect(menu.getByRole('option')).toHaveCount(101)
+  await expect(menu).toBeVisible()
+  const everyAccount = await menu.getByRole('option', { name: 'Every account', exact: true }).count()
+  await expect(menu.getByRole('option')).toHaveCount(101 + everyAccount)
   await expectWithinViewport(page, menu)
   await expect(page.getByRole('option', { name: 'Lowest remaining', exact: true })).toBeFocused()
   await page.keyboard.press('End')
@@ -240,6 +291,7 @@ test('a hundred long account names stay scrollable and keyboard reachable', asyn
 
 test('a resting pointer does not take the keyboard choice when the menu scrolls under it', async ({ page }) => {
   const state = createDemoState(null)
+  state.settings = { ...state.settings, trayMode: 'lowest' }
   state.accounts = Array.from({ length: 40 }, (_, index) => accountSchema.parse({
     id: `rest-account-${index}`,
     provider: 'claude',
@@ -259,7 +311,9 @@ test('a resting pointer does not take the keyboard choice when the menu scrolls 
   await trigger.focus()
   await page.keyboard.press('Space')
   const menu = page.getByRole('listbox')
-  await expect(menu.getByRole('option')).toHaveCount(41)
+  await expect(menu).toBeVisible()
+  const everyAccount = await menu.getByRole('option', { name: 'Every account', exact: true }).count()
+  await expect(menu.getByRole('option')).toHaveCount(41 + everyAccount)
   const box = await menu.boundingBox()
   if (!box) throw new Error('menu has no box')
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)

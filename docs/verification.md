@@ -2,6 +2,20 @@
 
 Status must describe checks actually run, not the presence of test code. Record the date, command, platform, and outcome when changing this file. One `## vX.Y.Z (YYYY-MM-DD)` section per release, newest first, dated as in [CHANGELOG.md](../CHANGELOG.md). Real-machine checks are in [native-checks.md](native-checks.md).
 
+## v0.14.0 (2027-01-01)
+
+Prepared 2027-01-01 on Linux (Ubuntu 24.04, Node 22.24, pnpm 11.25, cargo 1.100.1); the project asks for Node 24 or later, and CI runs that. **The new tray icon has not been seen in a real menu bar or taskbar.** Its size, baseline and width on macOS follow from the tray library scaling a 44 px tall image to 22 pt; that is read from the library's source, not observed.
+
+`cargo fmt --check` and `cargo clippy --all-targets --locked -- -D warnings` passed. `cargo test --locked` passed (489 library tests and 7 integration tests, 2 ignored preview writers). The tray tests cover: contrast of the number and meter at 16, 20, 24 and 32 px on light and dark taskbars and at 44 px on both menu bars, a distinct image for every whole percent, a meter that only grows with the value, the image width for one to four accounts, the render cache, which accounts are shown for each **Tray account** choice, and the upgrade of saved settings.
+
+`pnpm typecheck` passed. `pnpm test` passed (133 frontend tests). `pnpm test:scripts` passed (41 tests). `node scripts/check-release.mjs v0.14.0` and `node scripts/check-docs.mjs` passed.
+
+`pnpm exec playwright test --project=chromium --trace off --workers=3` passed (368, Chromium only, 0 failures). WebKit is not installed on this machine; CI runs both.
+
+`node scripts/screenshots.mjs` rewrote the images whose content changed: both heroes (the menu bar now shows 42, 68 and 18 for the three sample accounts), `settings-light.png` and both `settings-menu` images. Each was opened and checked. `docs/images/tray/numbers-sheet.png` and `numbers-sheet@3x.png` were written by the ignored `write_previews` test in `src-tauri/src/core/numeral.rs` and viewed.
+
+Pending: CI on `main`, the tag build, the draft checks, and the hand checks in [native-checks.md](native-checks.md) (12 and 14 cover the new icon) 👤.
+
 ## v0.13.0 (2027-01-01)
 
 Prepared 2027-01-01 on Linux (Ubuntu 24.04, Node 22.24, pnpm 11.25); the project asks for Node 24 or later, and CI runs that. **Nothing here has run on a real Mac or Windows machine**, and the rebuilt interface has not been opened in the native window on either.

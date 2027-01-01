@@ -202,7 +202,7 @@ function openSettings(tab: 'general' | 'accounts' = 'general'): void {
 
 async function togglePin(account: Account): Promise<void> {
   const pinned = state.value.settings.trayMode === 'pinned' && state.value.settings.pinnedAccountId === account.id
-  await saveSettings({ ...state.value.settings, trayMode: pinned ? 'lowest' : 'pinned', pinnedAccountId: pinned ? null : account.id })
+  await saveSettings({ ...state.value.settings, trayMode: pinned ? 'all' : 'pinned', pinnedAccountId: pinned ? null : account.id })
 }
 
 const toastRoles = ['status', 'alert'] as const
