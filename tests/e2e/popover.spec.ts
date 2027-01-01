@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('browser entry never pretends to read real accounts', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Track your usage.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Margin is a desktop app' })).toBeVisible()
   await expect(page.getByRole('article')).toHaveCount(0)
   await page.getByRole('link', { name: /Preview with sample data/ }).click()
   await expect(page.getByText('Sample data', { exact: true })).toBeVisible()
@@ -104,10 +104,10 @@ test('limit resets are listed read-only before history', async ({ page }) => {
   const studio = page.getByRole('article', { name: 'Studio, Claude' })
   const line = studio.locator('.reset-grants')
   await expect(line).toHaveText('1 reset available · expires in 3d')
-  const chips = await studio.locator('.quota-list').boundingBox()
+  const limits = await studio.locator('.quota-window').last().locator('.meter').boundingBox()
   const position = await line.boundingBox()
   const history = await studio.getByRole('button', { name: 'History' }).boundingBox()
-  expect(chips && position && history && position.y >= chips.y + chips.height && history.y >= position.y + position.height).toBe(true)
+  expect(limits && position && history && position.y >= limits.y && history.y >= position.y + position.height).toBe(true)
   await expect(page.locator('.reset-grants')).toHaveCount(1)
   for (const card of await page.getByRole('article').all()) {
     await expect(card.getByRole('button', { name: /reset/i })).toHaveCount(0)
@@ -304,7 +304,41 @@ test('provider filters only appear when both providers have accounts', async ({ 
   await page.goto('/?demo=1&state=claude-only')
   await expect(page.getByRole('article')).toHaveCount(2)
   await expect(page.getByRole('group', { name: 'Filter by provider' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Usage remaining', level: 1 })).toHaveClass(/popover-title/)
+  await page.goto('/?demo=1')
+  await expect(page.getByRole('group', { name: 'Filter by provider' }).getByRole('button')).toHaveText(['All 3', 'Claude 2', 'Codex 1'])
+  await expect(page.getByRole('heading', { name: 'Usage remaining', level: 1 })).toHaveClass('sr-only')
 })
+
+test('the first read shows account-shaped placeholders and says so in the footer', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__TAURI__ = {
+      core: { invoke: command => command === 'get_state' ? new Promise(() => {}) : Promise.resolve(null) },
+      event: { async listen() { return () => {} } },
+    }
+  })
+  await page.goto('/')
+  const loading = page.getByRole('status', { name: 'Loading accounts' })
+  await expect(loading).toBeVisible()
+  await expect(loading.locator('.loading-group')).toHaveCount(2)
+  await expect(page.locator('.app-footer').getByRole('status')).toHaveText('Reading accounts')
+  await expect(page.getByRole('heading', { name: 'Add your accounts' })).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+for (const [platform, userAgent, keys] of [['macOS', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', ['⌘', 'R']], ['Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', ['Ctrl', 'R']]] as const) {
+  test.describe(`header shortcuts on ${platform}`, () => {
+    test.use({ userAgent })
+    test('the refresh tooltip shows its shortcut as keys', async ({ page }) => {
+      await page.goto('/?demo=1')
+      await page.getByRole('button', { name: 'Refresh usage' }).focus()
+      await page.keyboard.press('Shift')
+      const tooltip = page.locator('.app-tooltip-content')
+      await expect(tooltip).toContainText('Refresh usage')
+      await expect(tooltip.locator('.app-tooltip-keys').first().locator('.kbd')).toHaveText([...keys])
+    })
+  })
+}
 
 test('first refresh shows loading cards, a disabled refresh, and the checking status', async ({ page }) => {
   await page.goto('/?demo=1&state=loading')

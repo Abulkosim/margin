@@ -1,0 +1,244 @@
+/* Usage history: sits inside the account's group, which supplies the padding and the divider above */
+.usage-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.history-state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-sm);
+  color: var(--secondary);
+  font-size: var(--text-sm);
+}
+.history-problem > svg {
+  color: var(--warning);
+}
+.history-problem > p,
+.history-problem > span {
+  flex: 1;
+  min-width: 0;
+}
+.history-tabs,
+.history-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.history-windows {
+  flex-wrap: wrap;
+}
+.history-windows > button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.history-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+/* Readout */
+.history-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px var(--space-2);
+}
+.history-reading strong {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+}
+.history-reading strong.quota-low {
+  color: var(--warning);
+}
+.history-reading strong.quota-empty {
+  color: var(--danger);
+}
+.history-reading strong > span {
+  color: var(--secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-normal);
+}
+.history-when {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px 6px;
+  color: var(--tertiary);
+  font-size: var(--text-sm);
+}
+
+/* Chart */
+.history-plot {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  gap: 3px 6px;
+}
+.history-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--tertiary);
+  font-size: var(--text-xs);
+  line-height: 13px;
+  text-align: right;
+}
+.history-canvas {
+  min-width: 0;
+}
+.history-chart {
+  display: block;
+  width: 100%;
+  height: 113px;
+  overflow: visible;
+  border-radius: var(--radius-xs);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.history-chart:focus {
+  outline: none;
+}
+.history-chart:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.history-grid,
+.history-tick,
+.history-marker,
+.history-cursor,
+.history-line {
+  fill: none;
+  stroke-width: 1;
+}
+.history-grid,
+.history-tick {
+  stroke: var(--line);
+}
+.history-gap {
+  fill: var(--track);
+  opacity: .55;
+}
+.history-marker {
+  stroke: var(--tertiary);
+  stroke-dasharray: 2 3;
+}
+.history-cursor {
+  stroke: var(--line-strong);
+}
+.history-line {
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.history-stop {
+  stop-color: var(--ink);
+}
+.history-stop-low {
+  stop-color: var(--warning-fill);
+}
+.history-stop-empty {
+  stop-color: var(--danger-fill);
+}
+.history-point,
+.history-dot {
+  fill: var(--ink);
+}
+.history-dot {
+  stroke: var(--card);
+  stroke-width: 1.5;
+}
+.history-point.quota-low,
+.history-dot.quota-low {
+  fill: var(--warning-fill);
+}
+.history-point.quota-empty,
+.history-dot.quota-empty {
+  fill: var(--danger-fill);
+}
+.history-axis {
+  position: relative;
+  grid-column: 2;
+  height: 15px;
+  color: var(--tertiary);
+  font-size: var(--text-xs);
+  line-height: 15px;
+}
+.history-axis > span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.history-axis-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: auto;
+}
+.history-axis-ends > span {
+  position: static;
+  transform: none;
+  white-space: normal;
+}
+.history-axis-ends > span:last-child {
+  text-align: right;
+}
+
+/* Legend and notes */
+.history-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+  color: var(--tertiary);
+  font-size: var(--text-xs);
+}
+.history-legend > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.history-key {
+  flex: 0 0 auto;
+}
+.history-key-line {
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+.history-key-low {
+  background: var(--warning-fill);
+}
+.history-key-empty {
+  background: var(--danger-fill);
+}
+.history-key-marker {
+  width: 0;
+  height: 10px;
+  border-left: 1px dashed var(--tertiary);
+}
+.history-key-gap {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--track);
+}
+.history-notes {
+  font-size: var(--text-sm);
+}
+.history-change {
+  color: var(--secondary);
+}
+.history-meta {
+  color: var(--tertiary);
+}

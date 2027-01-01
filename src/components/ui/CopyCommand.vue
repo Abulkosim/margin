@@ -41,7 +41,7 @@ async function copy(): Promise<void> {
 </script>
 
 <template>
-  <button type="button" class="command-copy" :class="{ copied }" :aria-label="label" @click="copy">
+  <button type="button" class="command-copy" :class="{ copied, failed: feedback === 'Copy failed' }" :aria-label="label" @click="copy">
     <code>{{ command }}</code>
     <span class="command-copy-state" aria-hidden="true"><span v-if="feedback">{{ feedback }}</span><AppIcon :name="copied ? 'check' : 'copy'" :size="13"/></span>
   </button>

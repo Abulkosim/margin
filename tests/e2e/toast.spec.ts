@@ -27,3 +27,17 @@ test('toast live regions stay mounted and hovering or focusing a toast pauses it
   await page.clock.runFor(4_000)
   await expect(toast).toBeHidden()
 })
+
+test('a toast sits over the footer and leaves the account list uncovered', async ({ page }) => {
+  await page.goto('/?demo=1')
+  await page.getByRole('button', { name: 'Refresh usage' }).click()
+  const toast = page.locator('.toast-message')
+  await expect(toast).toBeVisible()
+  await toast.hover()
+  const [box, list, footer, popover] = await Promise.all([toast.boundingBox(), page.locator('.accounts-scroll').boundingBox(), page.locator('.app-footer').boundingBox(), page.locator('.popover').boundingBox()])
+  expect(box!.y).toBeGreaterThanOrEqual(list!.y + list!.height - 0.5)
+  expect(box!.y).toBeGreaterThanOrEqual(footer!.y)
+  expect(box!.y + box!.height).toBeLessThanOrEqual(footer!.y + footer!.height)
+  expect(box!.x).toBeGreaterThan(popover!.x)
+  expect(box!.x + box!.width).toBeLessThan(popover!.x + popover!.width)
+})
