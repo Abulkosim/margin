@@ -52,7 +52,7 @@ async function findDefects(page: Page): Promise<Defect[]> {
         if (color[3] > 0) layers.push(color)
         if (color[3] >= 1) break
       }
-      let result: Rgba = document.documentElement.dataset.theme === 'dark' ? [27, 32, 29, 1] : [245, 246, 241, 1]
+      let result: Rgba = document.documentElement.dataset.theme === 'dark' ? [16, 17, 19, 1] : [246, 246, 247, 1]
       for (const layer of layers.reverse()) result = blend(layer, result)
       return result
     }
