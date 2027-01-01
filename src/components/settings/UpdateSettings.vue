@@ -38,14 +38,14 @@ function activate(): void {
 </script>
 
 <template>
-  <section class="section settings-section update-settings" aria-labelledby="updates-title">
+  <section class="section settings-section" aria-labelledby="updates-title">
     <div class="section-head"><h2 id="updates-title" class="section-label updates-title">Updates<span v-if="available" class="dot dot-accent update-dot" aria-hidden="true"/></h2></div>
     <div class="group">
-      <div class="row settings-row update-auto">
+      <div class="row settings-row">
         <div class="row-copy"><div id="update-auto-label" class="row-title">Check for updates daily</div></div>
         <AppSwitch :model-value="autoCheck" aria-labelledby="update-auto-label" :disabled="settingsBusy" @update:model-value="emit('autoCheck', $event)"/>
       </div>
-      <div class="row settings-row update-row">
+      <div class="row settings-row">
         <div class="row-copy"><div class="row-title">Version {{ version }}</div><p class="row-hint update-message" :class="{ 'is-danger': state.kind === 'error' }" :role="state.kind === 'error' ? 'alert' : 'status'">{{ copy }}</p></div>
         <button class="button update-action" :class="{ 'button-primary': state.kind === 'available' }" :aria-disabled="busy || demo" :aria-busy="busy" @click="activate">{{ action }}</button>
         <div v-if="state.kind === 'downloading'" class="meter update-progress" :class="{ 'dot-pulse': progress === undefined }" role="progressbar" aria-label="Update download" :aria-valuenow="progress" :aria-valuemin="0" :aria-valuemax="100"><span :style="{ width: `${progress ?? 0}%` }"/></div>

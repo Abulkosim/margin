@@ -41,6 +41,9 @@
   border-radius: 0 0 var(--radius-xl) var(--radius-xl);
   outline-offset: -2px;
 }
+:root[data-platform=windows] .settings-content:focus-visible {
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
 .settings-content[data-state=inactive] {
   display: none;
 }

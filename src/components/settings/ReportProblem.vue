@@ -33,7 +33,7 @@ async function send(): Promise<void> {
   <section class="section settings-section" aria-labelledby="support-title">
     <div class="section-head"><h2 id="support-title" class="section-label">Support</h2></div>
     <div class="group">
-      <div v-if="!report" class="row settings-row report-row">
+      <div v-if="!report" class="row settings-row">
         <div class="row-copy"><div class="row-title">Problem report</div><p class="row-hint">Review the details, then open an issue.</p></div>
         <button ref="trigger" class="button" :disabled="busy" @click="review">Report a problem</button>
       </div>

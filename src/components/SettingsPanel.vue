@@ -286,7 +286,7 @@ async function confirmRemove(): Promise<void> {
       </TabsList>
 
       <TabsContent value="general" class="settings-content scroll">
-        <p v-if="recovered.length" class="banner recovered-note" role="status"><AppIcon name="alert" :size="14"/><span>{{ recovered.join(' ') }} A backup is kept next to the settings file.</span></p>
+        <p v-if="recovered.length" class="banner" role="status"><AppIcon name="alert" :size="14"/><span>{{ recovered.join(' ') }} A backup is kept next to the settings file.</span></p>
         <section class="section settings-section">
           <div class="section-head"><h2 class="section-label">Appearance</h2></div>
           <div class="group">
@@ -349,7 +349,7 @@ async function confirmRemove(): Promise<void> {
         <ReportProblem :busy="busy" :preview="previewReport" :open="openReport"/>
       </TabsContent>
 
-      <TabsContent value="accounts" class="settings-content scroll accounts-settings">
+      <TabsContent value="accounts" class="settings-content scroll">
         <div v-if="restoreOffer" class="banner switch-restore" role="alert">
           <AppIcon name="alert" :size="14"/>
           <div class="banner-copy">
@@ -358,13 +358,13 @@ async function confirmRemove(): Promise<void> {
           </div>
         </div>
         <section class="section">
-          <div class="section-head"><h2 class="section-label">Your accounts</h2><button v-if="accounts.length" class="text-button discover-button" :disabled="busy" @click="$emit('discover')"><AppIcon name="refresh" :size="13"/>Find accounts</button></div>
-          <div class="group managed-accounts">
+          <div class="section-head"><h2 class="section-label">Your accounts</h2><button v-if="accounts.length" class="text-button" :disabled="busy" @click="$emit('discover')"><AppIcon name="refresh" :size="13"/>Find accounts</button></div>
+          <div class="group">
             <div v-if="!accounts.length" class="empty settings-empty">
               <span class="empty-glyph"><AppIcon name="folder" :size="18"/></span>
               <h2>No accounts connected</h2>
               <p>Find a Claude or Codex account signed in on this device, or add its config folder.</p>
-              <button class="button discover-button" :disabled="busy" @click="$emit('discover')"><AppIcon name="refresh" :size="13"/>Find accounts</button>
+              <button class="button" :disabled="busy" @click="$emit('discover')"><AppIcon name="refresh" :size="13"/>Find accounts</button>
             </div>
             <article v-for="account in accounts" :key="account.id" class="managed-account">
               <div class="row managed-account-heading">
@@ -406,7 +406,7 @@ async function confirmRemove(): Promise<void> {
           </div>
           <p v-if="hiddenCount" class="settings-caption hidden-note"><span>{{ hiddenNote }}</span><button class="text-button" type="button" :disabled="busy" @click="$emit('showHidden')">Show them</button></p>
         </section>
-        <p class="settings-caption privacy-note"><AppIcon name="lock" :size="13"/><span>Margin reads your CLI sign-ins. It changes them only when you choose Make active.</span></p>
+        <p class="settings-caption"><AppIcon name="lock" :size="13"/><span>Margin reads your CLI sign-ins. It changes them only when you choose Make active.</span></p>
       </TabsContent>
     </TabsRoot>
 

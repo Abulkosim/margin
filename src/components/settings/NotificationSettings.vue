@@ -49,7 +49,7 @@ function setBurnThreshold(burnThreshold: Settings['burnThreshold']): void {
 <template>
   <section class="section settings-section">
     <div class="section-head"><h2 class="section-label">Notifications</h2></div>
-    <p v-if="blocked" class="banner notification-permission" role="status"><AppIcon name="alert" :size="14"/><span>Notifications are off in {{ systemSettings }}.</span></p>
+    <p v-if="blocked" class="banner" role="status"><AppIcon name="alert" :size="14"/><span>Notifications are off in {{ systemSettings }}.</span></p>
     <div class="group">
       <div class="row settings-row">
         <div class="row-copy"><div id="notification-label" class="row-title">Usage alerts</div><p class="row-hint">When a limit drops to one of the levels below.</p></div>
@@ -63,23 +63,23 @@ function setBurnThreshold(burnThreshold: Settings['burnThreshold']): void {
         </div>
         <p v-if="onlyOne" class="row-hint threshold-hint">One level always stays on.</p>
       </div>
-      <div class="row settings-row pace-row" :class="{ 'is-disabled': !settings.notifications }">
+      <div class="row settings-row" :class="{ 'is-disabled': !settings.notifications }">
         <div class="row-copy"><div id="pace-alert-label" class="row-title">Run-out warnings</div><p class="row-hint">When a limit is on pace to run out before it resets.</p></div>
         <AppSwitch :model-value="settings.paceAlerts" aria-labelledby="pace-alert-label" :disabled="busy || !settings.notifications" @update:model-value="emit('change', { paceAlerts: $event })"/>
       </div>
-      <div class="row settings-row stale-row" :class="{ 'is-disabled': !settings.notifications }">
+      <div class="row settings-row" :class="{ 'is-disabled': !settings.notifications }">
         <div class="row-copy"><div id="stale-alert-label" class="row-title">Not updating alerts</div><p class="row-hint">When an account can’t be read for 30 minutes. Connection errors count only while another provider’s account still updates.</p></div>
         <AppSwitch :model-value="settings.staleAlerts" aria-labelledby="stale-alert-label" :disabled="busy || !settings.notifications" @update:model-value="emit('change', { staleAlerts: $event })"/>
       </div>
-      <div class="row settings-row reset-row" :class="{ 'is-disabled': !settings.notifications }">
+      <div class="row settings-row" :class="{ 'is-disabled': !settings.notifications }">
         <div class="row-copy"><div id="reset-alert-label" class="row-title">Reset alerts</div><p class="row-hint">Session and weekly, after a usage alert.</p></div>
         <AppSwitch :model-value="settings.notifyOnReset" aria-labelledby="reset-alert-label" :disabled="busy || !settings.notifications" @update:model-value="emit('change', { notifyOnReset: $event })"/>
       </div>
-      <div class="row settings-row burn-row" :class="{ 'is-disabled': !settings.notifications }">
+      <div class="row settings-row" :class="{ 'is-disabled': !settings.notifications }">
         <div class="row-copy"><div id="burn-alert-label" class="row-title">Fast usage alerts</div><p class="row-hint">When a limit uses {{ settings.burnThreshold }}% or more within an hour.</p></div>
         <AppSwitch :model-value="settings.burnAlerts" aria-labelledby="burn-alert-label" :disabled="busy || !settings.notifications" @update:model-value="emit('change', { burnAlerts: $event })"/>
       </div>
-      <div v-if="settings.burnAlerts" class="row settings-row burn-threshold-row" :class="{ 'is-disabled': !settings.notifications }">
+      <div v-if="settings.burnAlerts" class="row settings-row" :class="{ 'is-disabled': !settings.notifications }">
         <div class="row-copy"><div class="row-title">Fast usage threshold</div></div>
         <div class="segmented burn-options" role="group" aria-label="Fast usage threshold"><button v-for="value in burnThresholds" :key="value" type="button" class="threshold-chip" :aria-pressed="settings.burnThreshold === value" :aria-label="`${value}% within an hour`" :disabled="busy || !settings.notifications" @click="setBurnThreshold(value)">{{ value }}%</button></div>
       </div>
@@ -87,15 +87,15 @@ function setBurnThreshold(burnThreshold: Settings['burnThreshold']): void {
         <div class="row-copy"><div id="digest-label" class="row-title">Weekly digest</div><p class="row-hint">Mondays at {{ digestTime }}: last week’s peaks and limit hits.</p></div>
         <AppSwitch :model-value="settings.weeklyDigest" aria-labelledby="digest-label" :disabled="busy || !settings.notifications" @update:model-value="emit('change', { weeklyDigest: $event })"/>
       </div>
-      <div class="row settings-row test-row">
+      <div class="row settings-row">
         <div class="row-copy">
           <div class="row-title">Test notification</div>
           <p v-if="failedAt" class="row-hint row-result is-danger notification-blocked" role="alert"><AppIcon name="alert" :size="13"/><span>{{ notificationFailureText(failedAt, Date.now()) }}</span></p>
-          <p v-else-if="sentAt" class="row-hint notification-sent" role="status">{{ testSentText(sentAt, Date.now()) }}</p>
+          <p v-else-if="sentAt" class="row-hint" role="status">{{ testSentText(sentAt, Date.now()) }}</p>
         </div>
         <button class="button" aria-label="Send test notification" :disabled="busy" @click="test">Send test</button>
       </div>
     </div>
-    <p class="settings-caption notification-help">{{ help }}</p>
+    <p class="settings-caption">{{ help }}</p>
   </section>
 </template>
