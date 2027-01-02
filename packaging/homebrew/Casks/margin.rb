@@ -1,6 +1,6 @@
 cask "margin" do
-  version "0.13.0"
-  sha256 "dd8b74c8ef40a3dd56676a87c35ae935fffcb6469a823628f6cdaa581f954a0f"
+  version "0.14.0"
+  sha256 "be2b2ae7d1246323c4a96f0509867ca1fb782c430c5b5472a8ee4a221dfb39e7"
 
   url "https://github.com/Abulkosim/margin/releases/download/v#{version}/Margin_#{version}_universal.dmg"
   name "Margin"

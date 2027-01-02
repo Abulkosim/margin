@@ -1,6 +1,6 @@
 # Design system
 
-Margin and Wick share one design system. The files below are identical in both repositories, and `tests/unit/design.test.ts` fails when they drift from `src/design/CHECKSUM`.
+Margin, Wick and Weir share one design system. The files below are identical in all three repositories, and `tests/unit/design.test.ts` fails when they drift from `src/design/CHECKSUM`.
 
 | File | Holds |
 | --- | --- |
@@ -12,7 +12,7 @@ Margin and Wick share one design system. The files below are identical in both r
 | `src/components/AppIcon.vue` | Every icon, 24px grid, 1.6 stroke. |
 | `src/components/ui/*` | Select, switch and tooltip on Reka UI. |
 
-To change the system: make the same edit in both repositories, run `node scripts/design-checksum.mjs --write` in each, and confirm both record the same checksum. App-specific styling lives in `src/styles/` and never redefines a token or a shared class.
+To change the system: make the same edit in all three repositories, run `node scripts/design-checksum.mjs --write` in each, and confirm all three record the same checksum. App-specific styling lives in `src/styles/` and never redefines a token or a shared class.
 
 ## Principles
 
@@ -59,7 +59,7 @@ Inter Variable, 13px base, line height 1.45, tracking `--tracking-normal`. Numbe
 | `--text-md` | 13px | Body, controls, row titles. |
 | `--text-lg` | 15px | View titles, key values. Use `--tracking-tight`. |
 | `--text-xl` | 20px | A single hero value. |
-| `--text-2xl` | 28px | Landing page and empty-state numerals only. |
+| `--text-2xl` | 28px | Landing page, empty-state numerals and Weir's measured speed. |
 
 Weights: `--weight-regular` for body and hints, `--weight-medium` for labels and controls, `--weight-semibold` for titles and the key value. No other weights, no italics, no uppercase labels. Commands, paths and process names use `--font-mono`.
 

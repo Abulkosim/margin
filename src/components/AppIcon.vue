@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ name: 'margin' | 'refresh' | 'settings' | 'plus' | 'back' | 'chevron' | 'check' | 'copy' | 'close' | 'pin' | 'claude' | 'codex' | 'folder' | 'edit' | 'trash' | 'alert' | 'sun' | 'moon' | 'system' | 'swap' | 'external' | 'wick' | 'display' | 'battery' | 'bolt' | 'clock' | 'terminal' | 'app' | 'lid' | 'power' | 'network' | 'cpu' | 'spark' | 'more' | 'updown' | 'chevron-right' | 'info' | 'minus' | 'pause' | 'play' | 'history' | 'bell' | 'keyboard' | 'download' | 'link' | 'lock' | 'eye' | 'search' | 'dot'; size?: number }>()
+defineProps<{ name: 'margin' | 'refresh' | 'settings' | 'plus' | 'back' | 'chevron' | 'check' | 'copy' | 'close' | 'pin' | 'claude' | 'codex' | 'folder' | 'edit' | 'trash' | 'alert' | 'sun' | 'moon' | 'system' | 'swap' | 'external' | 'wick' | 'display' | 'battery' | 'bolt' | 'clock' | 'terminal' | 'app' | 'lid' | 'power' | 'network' | 'cpu' | 'spark' | 'more' | 'updown' | 'chevron-right' | 'info' | 'minus' | 'pause' | 'play' | 'history' | 'bell' | 'keyboard' | 'download' | 'link' | 'lock' | 'eye' | 'search' | 'dot' | 'weir' | 'upload' | 'wifi' | 'offline' | 'router' | 'globe' | 'dns' | 'pulse' | 'report' | 'export'; size?: number }>()
 </script>
 
 <template>
@@ -53,5 +53,15 @@ defineProps<{ name: 'margin' | 'refresh' | 'settings' | 'plus' | 'back' | 'chevr
     <template v-else-if="name === 'eye'"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/></template>
     <template v-else-if="name === 'search'"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></template>
     <circle v-else-if="name === 'dot'" cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>
+    <template v-else-if="name === 'weir'"><path d="M6.3 17.7a8 8 0 1 1 11.4 0" stroke-width="2.4"/><circle cx="12" cy="12.6" r="1.6" fill="currentColor" stroke="none"/></template>
+    <path v-else-if="name === 'upload'" d="M12 20V9m0 0-4 4m4-4 4 4M5 4h14"/>
+    <template v-else-if="name === 'wifi'"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 15.9a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1.2" fill="currentColor" stroke="none"/></template>
+    <template v-else-if="name === 'offline'"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 15.9a5 5 0 0 1 6.8 0M4 4l16 16"/><circle cx="12" cy="19.2" r="1.2" fill="currentColor" stroke="none"/></template>
+    <template v-else-if="name === 'router'"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M11 16.5h.01M8.5 9.5a5 5 0 0 1 7 0M6 7a8.5 8.5 0 0 1 12 0"/></template>
+    <template v-else-if="name === 'globe'"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></template>
+    <template v-else-if="name === 'dns'"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="18" cy="6" r="2"/><circle cx="15" cy="18" r="2"/></template>
+    <path v-else-if="name === 'pulse'" d="M3 12h4l2.5-6 4 12 2.5-6h5"/>
+    <template v-else-if="name === 'report'"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></template>
+    <path v-else-if="name === 'export'" d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>
   </svg>
 </template>

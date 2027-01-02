@@ -14,7 +14,21 @@ Prepared 2027-01-01 on Linux (Ubuntu 24.04, Node 22.24, pnpm 11.25, cargo 1.100.
 
 `node scripts/screenshots.mjs` rewrote the images whose content changed: both heroes (the menu bar now shows 42, 68 and 18 for the three sample accounts), `settings-light.png` and both `settings-menu` images. Each was opened and checked. `docs/images/tray/numbers-sheet.png` and `numbers-sheet@3x.png` were written by the ignored `write_previews` test in `src-tauri/src/core/numeral.rs` and viewed.
 
-Pending: CI on `main`, the tag build, the draft checks, and the hand checks in [native-checks.md](native-checks.md) (12 and 14 cover the new icon) 👤.
+CI on `main` at `817e91f` passed: [Verify and build](https://github.com/Abulkosim/margin/actions/runs/53193943226) (frontend with Chromium and WebKit, macOS formatting, Clippy, Rust tests and the universal build, Windows), Security, CodeQL and Scorecard. The first run on the pull request failed two menu tests in WebKit only, which assumed the Tray account list has no **Every account** option; they were fixed before the merge and the whole suite was rerun locally in Chromium with a macOS user agent (368 passed).
+
+The [tag build](https://github.com/Abulkosim/margin/actions/runs/53205610808) for `v0.14.0` passed on its second attempt and created the draft. On the first attempt the macOS job was cancelled after 15 minutes because no hosted runner picked it up; it was rerun once and passed. The browser job ran 736 tests (368 each in Chromium and WebKit, 0 failures). The macOS job's "Verify the signed macOS archive installs through the updater" step passed.
+
+Draft checked 2027-01-01 from Linux:
+
+- Ten files: the DMG, `Margin.app.tar.gz`, the NSIS EXE, the MSI, three `.sig` files, `latest.json`, `SHA256SUMS.txt` and `margin-0.14.0.sbom.spdx.json`.
+- `sha256sum -c SHA256SUMS.txt` passed for all eight listed files. `Margin_0.14.0_universal.dmg` is `be2b2ae7d1246323c4a96f0509867ca1fb782c430c5b5472a8ee4a221dfb39e7`; `Margin.app.tar.gz` is `2e6635f373913e12ea70d8a9c7e409719a40ea6fb8a412716ca43eec3e3c7db3`.
+- `scripts/updater-signature.mjs` verified all three signatures against the public key in `tauri.conf.json` and version 0.14.0, and rejected the archive with one bit changed and with version 9.9.9.
+- `latest.json` names 0.14.0, carries this changelog as its notes, and every URL points at the `v0.14.0` release.
+- GitHub lists a build provenance attestation and an SPDX attestation for the DMG and the archive. `gh attestation verify` could not run: the machine's network does not reach the Sigstore trust root.
+
+Published 2027-01-01 22:26 UTC by the owner from the GitHub release page and marked latest; the live `latest.json` serves 0.14.0. The Homebrew cask in `packaging/homebrew` is updated to 0.14.0.
+
+Pending: the hand checks in [native-checks.md](native-checks.md) (12 and 14 cover the new icon) 👤.
 
 ## v0.13.0 (2027-01-01)
 

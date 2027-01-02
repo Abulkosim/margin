@@ -36,7 +36,7 @@ Owner: Abulkosim, frontend lead (Vue/Nuxt/TS). On a Mac. Prefers extremely conci
 
 This must look like a 2026 indie Mac app that a designer shipped, not a dev tool. If a screenshot of the popover would not get upvotes on its own, it is not done.
 
-Margin and Wick share one design system. [docs/design.md](docs/design.md) is the specification; the files it lists are identical in both repositories and pinned by `tests/unit/design.test.ts`. Change the system in both repositories or not at all.
+Margin, Wick and Weir share one design system. [docs/design.md](docs/design.md) is the specification; the files it lists are identical in all three repositories and pinned by `tests/unit/design.test.ts`. Change the system in all three repositories or not at all.
 
 - Neutral surfaces, colour only as a signal: green for active, amber for low, red for exhausted or failed.
 - Typography first. Inter, 13px base, tight hierarchy, tabular numerals for percentages and countdowns.
