@@ -169,8 +169,9 @@ Owner direction 2027-01-01: the percentage should be readable straight from the 
   Verify: `cargo test core::numeral` (contrast at 16 to 32 px, every whole percent distinct, meter monotonic); `docs/images/tray/numbers-sheet@3x.png` viewed. Done 2027-01-01.
 - [x] **9.2 One number per account.** **Tray account** gains **Every account** (the default, macOS only, up to four); **Tray style** chooses Number or Ring. Saved settings from before keep a pinned account and move "lowest" to every account.
   Verify: `cargo test core::tray core::settings`, `tests/e2e/controls.spec.ts`. Done 2027-01-01.
-- [ ] **9.3 Release v0.14.0.** Merge, CI green on `main`, annotated tag, draft checks, publish on the owner's word 👤.
+- [x] **9.3 Release v0.14.0.** Merge, CI green on `main`, annotated tag, draft checks, publish on the owner's word 👤.
   Verify: [verification.md](verification.md) entry completed. The icon has not been seen in a real menu bar or taskbar; check width, baseline and dark mode by hand 👤.
+  Published 2027-01-01 22:26 UTC. The hand check of the icon is still open 👤.
 
 ## Explicitly not doing
 

@@ -26,7 +26,9 @@ Draft checked 2027-01-01 from Linux:
 - `latest.json` names 0.14.0, carries this changelog as its notes, and every URL points at the `v0.14.0` release.
 - GitHub lists a build provenance attestation and an SPDX attestation for the DMG and the archive. `gh attestation verify` could not run: the machine's network does not reach the Sigstore trust root.
 
-Pending: publish 👤, then the hand checks in [native-checks.md](native-checks.md) (12 and 14 cover the new icon) 👤.
+Published 2027-01-01 22:26 UTC by the owner from the GitHub release page and marked latest; the live `latest.json` serves 0.14.0. The Homebrew cask in `packaging/homebrew` is updated to 0.14.0.
+
+Pending: the hand checks in [native-checks.md](native-checks.md) (12 and 14 cover the new icon) 👤.
 
 ## v0.13.0 (2027-01-01)
 
